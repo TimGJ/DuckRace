@@ -1,6 +1,7 @@
 # Duck Race timer
 
 I wish to create an animated duck race timer, which can be accessed via the web.
+The source code is available at https://github.com/TimGJ/DuckRace.git.
 
 It should have the following features.
 
@@ -16,20 +17,19 @@ Loading a profile should also allow for editing and re-saving.
 
 ## Timer
 
-It should allow a timer duration to be set (5 to 300 seconds). 
+It should allow a timer duration to be set (5 to 300 seconds), with a default of 10 seconds. 
 The timer can be started, and the time remaining is displayed during the race. 
 The race can be stopped manually at any time.
 
 ## Display
 
 The race track should display exactly as many lanes as there are participants, with lanes scaling to fit the display area.
-Each participant is represented by a unique avatar, randomly selected from a set of 20 variations for the chosen theme.
+Each participant is represented by a unique avatar, randomly selected from a set of available variations for the chosen theme.
 All avatars and their name labels (positioned behind the avatars) should face to the right, towards the finish line.
 
-The following sets of avatars and themes should be available:
-* **Ducks on a Street**: Avatars are whole rubber ducks (side-view, right-facing) in various colors and costumes. The background features a street-themed track.
-* **Santas in Sleighs**: Avatars are variations of Santa Claus. The background features a snowy track.
-* **Fish Under the Sea**: Avatars are various sea creatures. The background features an underwater-themed track.
+The following set of avatars and themes should be available:
+* **Celebrity Ducks**: Avatars are 100 custom duck-themed celebrity faces. These are displayed as circular profile pictures.
+* **Celebrity Santas**: Avatars are 100 custom Santa-themed celebrity faces. These are displayed as circular profile pictures.
 
 The display will show a start and finish line, across which the participants will race. The speed of the animation is determined by the total timer duration.
 
