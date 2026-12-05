@@ -383,6 +383,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 avatarThumb.style.backgroundImage = `url('${participant.avatarContent}')`;
                 avatarThumb.style.borderRadius = '50%';
                 avatarThumb.style.backgroundSize = 'cover';
+                
+                // Extract filename without extension and leading numbers for hover tip
+                const filename = participant.avatarContent.split('/').pop().replace(/\.[^/.]+$/, "").replace(/^\d+-/, "");
+                avatarThumb.title = filename;
             } else {
                 avatarThumb.textContent = participant.avatarContent;
             }
