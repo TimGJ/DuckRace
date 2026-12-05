@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let raceInterval = null;
     let timerInterval = null;
     let remainingTime = 0;
-    let finishedParticipants = [];
+    let finishedParticipants = []; // Array of { name, avatarContent }
 
     const themes = {
         celebrity_ducks: [
@@ -256,6 +256,8 @@ document.addEventListener('DOMContentLoaded', () => {
             avatar.className = 'avatar';
             const avatarContent = availableAvatars[index % availableAvatars.length];
             
+            avatar.dataset.avatarContent = avatarContent; // Store for leaderboard
+
             if (avatarContent.endsWith('.png')) {
                 avatar.style.backgroundImage = `url('${avatarContent}')`;
                 avatar.textContent = '';
@@ -315,7 +317,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (progress >= 100) {
                     progress = 100;
                     avatar.dataset.finished = 'true';
-                    finishedParticipants.push(avatar.dataset.name);
+                    finishedParticipants.push({
+                        name: avatar.dataset.name,
+                        avatarContent: avatar.dataset.avatarContent
+                    });
                 }
                 
                 avatar.dataset.progress = progress;
@@ -344,7 +349,12 @@ document.addEventListener('DOMContentLoaded', () => {
             .filter(a => a.dataset.finished === 'false')
             .sort((a, b) => b.dataset.progress - a.dataset.progress);
         
-        unfinished.forEach(a => finishedParticipants.push(a.dataset.name));
+        unfinished.forEach(a => {
+            finishedParticipants.push({
+                name: a.dataset.name,
+                avatarContent: a.dataset.avatarContent
+            });
+        });
 
         showLeaderboard();
     }
@@ -354,9 +364,36 @@ document.addEventListener('DOMContentLoaded', () => {
         leaderboardSection.classList.remove('hidden');
         
         leaderboardList.innerHTML = '';
-        finishedParticipants.forEach((name, index) => {
+        finishedParticipants.forEach((participant, index) => {
             const li = document.createElement('li');
-            li.textContent = name;
+            li.className = 'leaderboard-item';
+            
+            if (index === 0) li.classList.add('gold');
+            else if (index === 1) li.classList.add('silver');
+            else if (index === 2) li.classList.add('bronze');
+
+            const rank = document.createElement('span');
+            rank.className = 'rank';
+            rank.textContent = `${index + 1}.`;
+            
+            const avatarThumb = document.createElement('div');
+            avatarThumb.className = 'avatar-thumb';
+            
+            if (participant.avatarContent.endsWith('.png')) {
+                avatarThumb.style.backgroundImage = `url('${participant.avatarContent}')`;
+                avatarThumb.style.borderRadius = '50%';
+                avatarThumb.style.backgroundSize = 'cover';
+            } else {
+                avatarThumb.textContent = participant.avatarContent;
+            }
+
+            const nameSpan = document.createElement('span');
+            nameSpan.className = 'name';
+            nameSpan.textContent = participant.name;
+
+            li.appendChild(rank);
+            li.appendChild(avatarThumb);
+            li.appendChild(nameSpan);
             leaderboardList.appendChild(li);
         });
     }

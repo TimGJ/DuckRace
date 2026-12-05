@@ -197,7 +197,61 @@ button {
     text-align: left;
     display: block;
     margin: 20px auto;
-    width: fit-content;
+    width: 100%;
+    max-width: 400px;
+    padding: 0;
+    list-style: none;
+}
+
+.leaderboard-item {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    margin-bottom: 5px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+.leaderboard-item.gold {
+    background: #fff7d1;
+    border-color: #ffd700;
+    font-weight: bold;
+}
+
+.leaderboard-item.silver {
+    background: #f0f0f0;
+    border-color: #c0c0c0;
+    font-weight: bold;
+}
+
+.leaderboard-item.bronze {
+    background: #faebd7;
+    border-color: #cd7f32;
+    font-weight: bold;
+}
+
+.leaderboard-item .rank {
+    width: 30px;
+    font-size: 1.2em;
+}
+
+.leaderboard-item .avatar-thumb {
+    width: 40px;
+    height: 40px;
+    margin: 0 15px;
+    background-size: cover;
+    background-position: center;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+}
+
+.leaderboard-item .name {
+    flex-grow: 1;
+    font-size: 1.1em;
 }
 
 #leaderboard-section .primary-btn {

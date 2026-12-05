@@ -36,4 +36,6 @@ The display will show a start and finish line, across which the participants wil
 ## Leader board
 
 At the end of the race, the participants will be ranked by their finishing position (or distance covered if the timer expires) and their names will be displayed on a leaderboard. 
-The leaderboard uses automatic numbering for the ranks, and the "New Race" button is positioned clearly below the list.
+The leaderboard displays each participant's rank, avatar, and name. 
+The top three finishers (if applicable) are highlighted with gold, silver, and bronze backgrounds and borders.
+The "New Race" button is positioned clearly below the list.
