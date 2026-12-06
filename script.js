@@ -18,6 +18,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const modalDeleteProfileBtn = document.getElementById('modal-delete-profile');
     const modalCloseBtn = document.getElementById('modal-close');
 
+    if (!createProfileBtn) console.error("create-profile-btn not found");
+    if (!profileModal) console.error("profile-modal not found");
+
     const setupSection = document.getElementById('setup-section');
     const raceSection = document.getElementById('race-section');
     const leaderboardSection = document.getElementById('leaderboard-section');
@@ -26,8 +29,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const participantsContainer = document.getElementById('participants-container');
     const leaderboardList = document.getElementById('leaderboard-list');
 
-    let participants = JSON.parse(localStorage.getItem('duckRaceParticipants')) || [];
-    let profiles = JSON.parse(localStorage.getItem('duckRaceProfiles')) || {};
+    let participants = [];
+    let profiles = {};
+    try {
+        participants = JSON.parse(localStorage.getItem('duckRaceParticipants')) || [];
+        profiles = JSON.parse(localStorage.getItem('duckRaceProfiles')) || {};
+    } catch (e) {
+        console.error("Failed to load data from localStorage", e);
+    }
     let raceInterval = null;
     let timerInterval = null;
     let remainingTime = 0;
