@@ -11,7 +11,7 @@
         <header>
             <h1>Duck Race Timer</h1>
             <p><a href="https://github.com/TimGJ/DuckRace.git" target="_blank">Source Code</a></p>
-            <p id="version-info" style="font-size: 0.7em; color: #aaa;">Version: 2026-12-06-1700</p>
+            <p id="version-info" style="font-size: 0.7em; color: #aaa;">Version: 2026-12-06-1800</p>
         </header>
 
         <main>
@@ -21,13 +21,13 @@
                 
                 <div class="profile-management">
                     <div class="input-group profile-controls">
-                        <select id="profile-select">
+                        <select id="profile-select" onchange="onProfileChange()">
                             <option value="">-- Select Profile --</option>
                         </select>
                         <div class="profile-buttons">
-                            <button id="create-profile-btn" class="primary-btn">Create</button>
-                            <button id="modify-profile-btn" class="secondary-btn">Modify</button>
-                            <button id="delete-profile-btn" class="danger-btn">Delete</button>
+                            <button id="create-profile-btn" class="primary-btn" onclick="openModal(true)">Create</button>
+                            <button id="modify-profile-btn" class="secondary-btn" onclick="onModifyClick()">Modify</button>
+                            <button id="delete-profile-btn" class="danger-btn" onclick="onDeleteClick()">Delete</button>
                         </div>
                     </div>
                 </div>
@@ -48,7 +48,7 @@
                 </div>
 
                 <div class="input-group">
-                    <button id="start-race" class="primary-btn">Start Race</button>
+                    <button id="start-race" class="primary-btn" onclick="startRace()">Start Race</button>
                 </div>
             </section>
 
@@ -60,14 +60,14 @@
                     <div id="participants-container"></div>
                     <div class="finish-line"></div>
                 </div>
-                <button id="stop-race" class="secondary-btn">Stop Race</button>
+                <button id="stop-race" class="secondary-btn" onclick="stopRace()">Stop Race</button>
             </section>
 
             <!-- Leaderboard Section -->
             <section id="leaderboard-section" class="hidden">
                 <h2>Leaderboard</h2>
                 <ol id="leaderboard-list"></ol>
-                <button id="reset-race" class="primary-btn">New Race</button>
+                <button id="reset-race" class="primary-btn" onclick="resetRace()">New Race</button>
             </section>
         </main>
 
@@ -85,7 +85,7 @@
         <div class="modal-content">
             <h3>Manage Profiles</h3>
             <div class="input-group">
-                <select id="modal-profile-select">
+                <select id="modal-profile-select" onchange="onModalProfileChange()">
                     <option value="">-- Create New Profile --</option>
                 </select>
             </div>
@@ -95,9 +95,9 @@
             <p>Participants (one per line):</p>
             <textarea id="modal-participant-area" rows="10" placeholder="Name 1&#10;Name 2&#10;..."></textarea>
             <div class="modal-actions">
-                <button id="modal-save-profile" class="primary-btn">Save Profile</button>
-                <button id="modal-delete-profile" class="danger-btn" style="display: none;">Delete Profile</button>
-                <button id="modal-close" class="secondary-btn">Close</button>
+                <button id="modal-save-profile" class="primary-btn" onclick="saveProfile()">Save Profile</button>
+                <button id="modal-delete-profile" class="danger-btn" style="display: none;" onclick="onModalDeleteClick()">Delete Profile</button>
+                <button id="modal-close" class="secondary-btn" onclick="openModal(false)">Close</button>
             </div>
         </div>
     </div>
