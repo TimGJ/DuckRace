@@ -1,11 +1,16 @@
+console.log("Script File Parse Start (v2026-12-06-1515)...");
+
 document.addEventListener('DOMContentLoaded', () => {
-    console.log("DOM content loaded. Starting script initialization (v2026-12-06-1440)...");
+    console.log("DOM content loaded. Starting script initialization (v2026-12-06-1515)...");
 
     const versionDisplay = document.getElementById('debug-version');
     if (versionDisplay) {
         versionDisplay.textContent += " | JS Loaded: Yes";
         versionDisplay.style.color = "green";
     }
+
+    // Force alert on start to verify JS is running and can interact with UI
+    // alert("Script Initialization Starting (v2026-12-06-1515)");
 
     window.onerror = function(message, source, lineno, colno, error) {
         console.error("GLOBAL ERROR CAUGHT:", message, "at", source, ":", lineno, ":", colno);
@@ -134,6 +139,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (createProfileBtn) {
         createProfileBtn.addEventListener('click', (e) => {
             console.log("Create profile clicked", e);
+            // alert("Create Profile Button Clicked!");
             modalProfileSelect.value = '';
             modalProfileName.value = '';
             modalParticipantArea.value = '';
@@ -147,6 +153,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (modifyProfileBtn) {
         modifyProfileBtn.addEventListener('click', (e) => {
             console.log("Modify profile clicked", e);
+            // alert("Modify Profile Button Clicked!");
             const selected = profileSelect.value;
             if (!selected) {
                 alert('Please select a profile to modify.');
