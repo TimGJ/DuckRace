@@ -11,8 +11,11 @@
         <header>
             <h1>Duck Race Timer</h1>
             <p><a href="https://github.com/TimGJ/DuckRace.git" target="_blank">Source Code</a></p>
-            <p id="debug-version" style="font-size: 0.7em; color: #aaa;">Deployment ID: 2026-12-06-1700</p>
-            <button onclick="alert('JS showModal exists: ' + (typeof window.showModal === 'function'))" style="font-size: 0.6em; padding: 2px 5px;">Check JS Status</button>
+            <p id="debug-version" style="font-size: 0.7em; color: #aaa;">Deployment ID: 2026-12-06-1800</p>
+            <div style="display: flex; gap: 5px; justify-content: center; margin-bottom: 5px;">
+                <button onclick="alert('JS showModal exists: ' + (typeof window.showModal === 'function'))" style="font-size: 0.6em; padding: 2px 5px;">Check JS Status</button>
+                <button onclick="if(window.showModal) window.showModal(false)" style="font-size: 0.6em; padding: 2px 5px; background: #eee;">Emergency Modal Close</button>
+            </div>
         </header>
 
         <main>
@@ -77,7 +80,7 @@
     <div id="profile-modal" class="modal" style="display: none;">
         <div class="modal-content">
             <h3>Manage Profiles</h3>
-            <p style="font-size: 0.8em; color: #888;">Deployment ID: 2026-12-06-1700</p>
+            <p style="font-size: 0.8em; color: #888;">Deployment ID: 2026-12-06-1800</p>
             <div class="input-group">
                 <select id="modal-profile-select">
                     <option value="">-- Create New Profile --</option>

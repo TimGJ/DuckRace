@@ -1,8 +1,9 @@
-console.log("Script File Parse Start (v2026-12-06-1700)...");
-alert("DEBUG: script.js is parsing - v1700");
+console.log("Script File Parse Start (v2026-12-06-1800)...");
+alert("DEBUG: script.js is parsing - v1800");
 
 // Move all window functions to the very top to ensure they are available
 window.showModal = function(visible) {
+    alert("showModal called with: " + visible);
     console.log("window.showModal executing: " + visible);
     const modal = document.getElementById('profile-modal');
     if (!modal) {
@@ -11,6 +12,7 @@ window.showModal = function(visible) {
     }
     if (visible) {
         modal.style.setProperty('display', 'flex', 'important');
+        modal.style.zIndex = "2147483647"; // Max possible z-index
         const nameInput = document.getElementById('modal-profile-name');
         if (nameInput) setTimeout(() => nameInput.focus(), 50);
     } else {
@@ -19,6 +21,7 @@ window.showModal = function(visible) {
 };
 
 window.saveProfile = function() {
+    alert("saveProfile button clicked");
     console.log("window.saveProfile executing");
     const modalProfileName = document.getElementById('modal-profile-name');
     const modalParticipantArea = document.getElementById('modal-participant-area');
@@ -45,8 +48,8 @@ window.saveProfile = function() {
         return;
     }
 
-    if (typeof profiles === 'undefined') window.profiles = {};
-    profiles[name] = names;
+    if (typeof window.profiles === 'undefined') window.profiles = {};
+    window.profiles[name] = names;
     
     if (window.saveProfiles) window.saveProfiles();
     if (window.updateProfileSelects) window.updateProfileSelects();
@@ -55,6 +58,7 @@ window.saveProfile = function() {
     if (profileSelect) profileSelect.value = name;
     if (window.updateParticipantList) window.updateParticipantList();
     
+    alert("Profile saved successfully");
     window.showModal(false);
 };
 
@@ -156,7 +160,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Diagnostic indicator
     const versionDisplay = document.getElementById('debug-version');
     if (versionDisplay) {
-        versionDisplay.textContent = "Deployment ID: 2026-12-06-1700 | JS Loaded: Yes";
+        versionDisplay.textContent = "Deployment ID: 2026-12-06-1800 | JS Loaded: Yes";
         versionDisplay.style.color = "green";
     }
 
