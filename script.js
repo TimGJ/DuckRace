@@ -1,10 +1,27 @@
 /**
  * Duck Race Timer - script.js
- * Version: 2026-12-06-1645
+ * Version: 2026-12-06-1700
  */
 
+// Debug Logger
+function log(msg) {
+    console.log(msg);
+    const logEl = document.getElementById('debug-log');
+    if (logEl) {
+        const div = document.createElement('div');
+        div.textContent = `${new Date().toLocaleTimeString()}: ${msg}`;
+        logEl.appendChild(div);
+        logEl.scrollTop = logEl.scrollHeight;
+    }
+}
+
+window.onerror = (msg, url, lineNo, columnNo, error) => {
+    log(`Error: ${msg} at line ${lineNo}`);
+    return false;
+};
+
 document.addEventListener('DOMContentLoaded', () => {
-    console.log("Initializing Duck Race App...");
+    log("Initializing Duck Race App...");
 
     // --- State ---
     let participants = [];
@@ -15,7 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
         profiles = JSON.parse(localStorage.getItem('duckRaceProfiles')) || {};
         participants = JSON.parse(localStorage.getItem('duckRaceParticipants')) || [];
     } catch (e) {
-        console.error("Storage Load Error:", e);
+        log("Storage Load Error: " + e.message);
     }
 
     // --- DOM Elements ---
@@ -47,6 +64,13 @@ document.addEventListener('DOMContentLoaded', () => {
         participantsContainer: document.getElementById('participants-container'),
         leaderboardList: document.getElementById('leaderboard-list')
     };
+
+    // Check if all critical elements were found
+    for (const key in elements) {
+        if (!elements[key]) {
+            log(`Critical Element Missing: ${key}`);
+        }
+    }
 
     // --- Data Persistence ---
     function saveAll() {
@@ -104,6 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- Profile Management ---
     function openModal(show, profileName = '') {
+        log(`openModal: show=${show}, name=${profileName}`);
         if (show) {
             if (profileName && profiles[profileName]) {
                 elements.modalProfileSelect.value = profileName;
@@ -117,20 +142,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 elements.modalDeleteBtn.style.display = 'none';
             }
             
-            if (typeof elements.modal.showModal === 'function') {
-                elements.modal.showModal();
-            } else {
-                elements.modal.style.display = 'flex';
-            }
-            setTimeout(() => elements.modalNameInput.focus(), 50);
+            elements.modal.style.display = 'flex';
+            setTimeout(() => {
+                if (elements.modalNameInput) elements.modalNameInput.focus();
+            }, 100);
         } else {
-            if (typeof elements.modal.close === 'function') {
-                elements.modal.close();
-            } else {
-                elements.modal.style.display = 'none';
-            }
+            elements.modal.style.display = 'none';
         }
     }
+
+    // Expose for global access if needed
+    window.openModal = openModal;
+    window.saveProfile = saveProfile;
+    window.deleteProfile = deleteProfile;
 
     function saveProfile() {
         const name = elements.modalNameInput.value.trim();
@@ -148,6 +172,7 @@ document.addEventListener('DOMContentLoaded', () => {
         profiles[name] = names;
         participants = [...names];
         
+        log(`Profile "${name}" saved with ${names.length} participants`);
         saveAll();
         updateProfileDropdowns();
         elements.profileSelect.value = name;
@@ -171,28 +196,33 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --- Event Listeners ---
-    elements.profileSelect.onchange = () => {
+    elements.profileSelect.addEventListener('change', () => {
         const val = elements.profileSelect.value;
         if (val && profiles[val]) {
             participants = [...profiles[val]];
             updateParticipantList();
             saveAll();
         }
-    };
+    });
 
-    elements.createBtn.onclick = () => openModal(true);
-    elements.modifyBtn.onclick = () => {
+    elements.createBtn.addEventListener('click', () => {
+        log("Create button clicked");
+        openModal(true);
+    });
+    elements.modifyBtn.addEventListener('click', () => {
+        log("Modify button clicked");
         const val = elements.profileSelect.value;
         if (!val) return alert('Select a profile to modify.');
         openModal(true, val);
-    };
-    elements.deleteBtn.onclick = () => {
+    });
+    elements.deleteBtn.addEventListener('click', () => {
+        log("Delete button clicked");
         const val = elements.profileSelect.value;
         if (!val) return alert('Select a profile to delete.');
         deleteProfile(val);
-    };
+    });
 
-    elements.modalProfileSelect.onchange = () => {
+    elements.modalProfileSelect.addEventListener('change', () => {
         const val = elements.modalProfileSelect.value;
         if (val && profiles[val]) {
             elements.modalNameInput.value = val;
@@ -203,11 +233,20 @@ document.addEventListener('DOMContentLoaded', () => {
             elements.modalTextArea.value = '';
             elements.modalDeleteBtn.style.display = 'none';
         }
-    };
+    });
 
-    elements.modalSaveBtn.onclick = saveProfile;
-    elements.modalDeleteBtn.onclick = () => deleteProfile(elements.modalProfileSelect.value);
-    elements.modalCloseBtn.onclick = () => openModal(false);
+    elements.modalSaveBtn.addEventListener('click', () => {
+        log("Modal Save button clicked");
+        saveProfile();
+    });
+    elements.modalDeleteBtn.addEventListener('click', () => {
+        log("Modal Delete button clicked");
+        deleteProfile(elements.modalProfileSelect.value);
+    });
+    elements.modalCloseBtn.addEventListener('click', () => {
+        log("Modal Close button clicked");
+        openModal(false);
+    });
 
     // --- Theme Data ---
     const themes = {
@@ -371,15 +410,22 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    elements.startRaceBtn.onclick = startRace;
-    elements.stopRaceBtn.onclick = stopRace;
-    elements.resetRaceBtn.onclick = () => {
+    elements.startRaceBtn.addEventListener('click', () => {
+        log("Start Race button clicked");
+        startRace();
+    });
+    elements.stopRaceBtn.addEventListener('click', () => {
+        log("Stop Race button clicked");
+        stopRace();
+    });
+    elements.resetRaceBtn.addEventListener('click', () => {
+        log("New Race button clicked");
         elements.leaderboardSection.classList.add('hidden');
         elements.setupSection.classList.remove('hidden');
-    };
+    });
 
     // --- Final Initialization ---
     updateParticipantList();
     updateProfileDropdowns();
-    console.log("App ready.");
+    log("App ready. Version 2026-12-06-1700");
 });

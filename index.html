@@ -11,7 +11,7 @@
         <header>
             <h1>Duck Race Timer</h1>
             <p><a href="https://github.com/TimGJ/DuckRace.git" target="_blank">Source Code</a></p>
-            <p id="version-info" style="font-size: 0.7em; color: #aaa;">Version: 2026-12-06-1645</p>
+            <p id="version-info" style="font-size: 0.7em; color: #aaa;">Version: 2026-12-06-1700</p>
         </header>
 
         <main>
@@ -70,10 +70,18 @@
                 <button id="reset-race" class="primary-btn">New Race</button>
             </section>
         </main>
+
+        <footer style="margin-top: 40px; padding: 10px; border-top: 1px solid #eee;">
+            <div id="debug-log" style="text-align: left; font-family: monospace; font-size: 0.8em; max-height: 150px; overflow-y: auto; background: #f9f9f9; padding: 10px; border: 1px solid #ddd;">
+                <div>-- Debug Log --</div>
+            </div>
+            <button onclick="localStorage.clear(); location.reload();" class="danger-btn" style="margin-top: 10px; font-size: 0.8em;">Reset App State (Clear LocalStorage)</button>
+        </footer>
     </div>
 
     <!-- Profile Manager Modal -->
-    <dialog id="profile-modal" class="modal">
+    <div id="profile-modal" class="modal" style="display: none;">
+        <div class="modal-backdrop" onclick="openModal(false)"></div>
         <div class="modal-content">
             <h3>Manage Profiles</h3>
             <div class="input-group">
@@ -92,7 +100,7 @@
                 <button id="modal-close" class="secondary-btn">Close</button>
             </div>
         </div>
-    </dialog>
+    </div>
 
     <script src="script.js"></script>
 </body>
