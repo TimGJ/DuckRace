@@ -8,12 +8,11 @@ It should have the following features.
 ## List of participants
 
 It should allow a list of up to 20 participants to be managed. 
-Participants can be added individually or via a bulk import dialog into which a list of names (one per line) can be copied and pasted.
-Each participant's name can be edited (using the ✎ icon) or removed (using the ✖ icon) from the list.
-
-These lists can be stored and retrieved as named profiles, allowing the same team to be used for multiple races. 
-The application should support saving new profiles, loading existing ones, and deleting profiles that are no longer needed.
-Loading a profile should also allow for editing and re-saving.
+Participants can be selected from a list of named profiles. 
+A "Manage Profiles" button opens a dialog to create, modify, or delete profiles. 
+In the profile manager, users can type or paste a list of names (one per line). 
+The main race setup shows the current participant list, where individual names can be edited (using the ✎ icon) or removed (using the ✖ icon).
+Profiles are stored in the browser's local storage.
 
 ## Timer
 

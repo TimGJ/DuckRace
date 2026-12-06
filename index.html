@@ -20,23 +20,17 @@
                 
                 <div class="profile-management">
                     <div class="input-group">
-                        <input type="text" id="profile-name" placeholder="Profile name">
-                        <button id="save-profile">Save Profile</button>
-                    </div>
-                    <div class="input-group">
                         <select id="profile-select">
-                            <option value="">-- Load Profile --</option>
+                            <option value="">-- Select Profile --</option>
                         </select>
-                        <button id="load-profile">Load</button>
-                        <button id="delete-profile" class="danger-btn">Delete</button>
+                        <button id="open-profile-manager" class="secondary-btn">Manage Profiles</button>
                     </div>
                 </div>
 
                 <div class="input-group">
-                    <input type="text" id="participant-name" placeholder="Enter name">
-                    <button id="add-participant">Add</button>
-                    <button id="open-import" class="secondary-btn">Import List</button>
+                    <button id="start-race" class="primary-btn">Start Race</button>
                 </div>
+                
                 <ul id="participant-list"></ul>
                 
                 <div class="theme-selection">
@@ -75,19 +69,24 @@
         </main>
     </div>
 
-    <!-- Import Modal -->
-    <div id="import-modal" class="modal hidden">
+    <!-- Profile Manager Modal -->
+    <div id="profile-modal" class="modal hidden">
         <div class="modal-content">
-            <h3>Import Participants</h3>
-            <p>Paste a list of names (one per line):</p>
-            <textarea id="import-area" rows="10" placeholder="Name 1&#10;Name 2&#10;..."></textarea>
+            <h3>Manage Profiles</h3>
             <div class="input-group">
-                <input type="text" id="import-profile-name" placeholder="Profile name (optional)">
+                <select id="modal-profile-select">
+                    <option value="">-- Create New Profile --</option>
+                </select>
             </div>
+            <div class="input-group">
+                <input type="text" id="modal-profile-name" placeholder="Profile name">
+            </div>
+            <p>Participants (one per line):</p>
+            <textarea id="modal-participant-area" rows="10" placeholder="Name 1&#10;Name 2&#10;..."></textarea>
             <div class="modal-actions">
-                <button id="save-import-profile" class="primary-btn">Save as Profile</button>
-                <button id="confirm-import" class="secondary-btn">Import Only</button>
-                <button id="close-import" class="secondary-btn">Cancel</button>
+                <button id="modal-save-profile" class="primary-btn">Save Profile</button>
+                <button id="modal-delete-profile" class="danger-btn hidden">Delete Profile</button>
+                <button id="modal-close" class="secondary-btn">Close</button>
             </div>
         </div>
     </div>

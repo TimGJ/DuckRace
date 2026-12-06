@@ -321,4 +321,31 @@ button {
     padding: 10px;
     border: 1px solid #ccc;
     border-radius: 4px;
+    flex-grow: 1;
+}
+
+#modal-participant-area {
+    width: 100%;
+    margin: 10px 0;
+    padding: 10px;
+    box-sizing: border-box;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-family: inherit;
+    resize: vertical;
+}
+
+#modal-profile-name, #modal-profile-select {
+    width: 100%;
+    padding: 10px;
+    box-sizing: border-box;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.profile-management .input-group {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
 }

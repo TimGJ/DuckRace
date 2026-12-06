@@ -1,6 +1,4 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const participantNameInput = document.getElementById('participant-name');
-    const addParticipantBtn = document.getElementById('add-participant');
     const participantList = document.getElementById('participant-list');
     const themeSelect = document.getElementById('theme-select');
     const durationInput = document.getElementById('duration');
@@ -8,19 +6,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const stopRaceBtn = document.getElementById('stop-race');
     const resetRaceBtn = document.getElementById('reset-race');
 
-    const openImportBtn = document.getElementById('open-import');
-    const closeImportBtn = document.getElementById('close-import');
-    const confirmImportBtn = document.getElementById('confirm-import');
-    const importModal = document.getElementById('import-modal');
-    const importArea = document.getElementById('import-area');
-    const importProfileName = document.getElementById('import-profile-name');
-    const saveImportProfileBtn = document.getElementById('save-import-profile');
-
-    const profileNameInput = document.getElementById('profile-name');
-    const saveProfileBtn = document.getElementById('save-profile');
     const profileSelect = document.getElementById('profile-select');
-    const loadProfileBtn = document.getElementById('load-profile');
-    const deleteProfileBtn = document.getElementById('delete-profile');
+    const openProfileManagerBtn = document.getElementById('open-profile-manager');
+    const profileModal = document.getElementById('profile-modal');
+    const modalProfileSelect = document.getElementById('modal-profile-select');
+    const modalProfileName = document.getElementById('modal-profile-name');
+    const modalParticipantArea = document.getElementById('modal-participant-area');
+    const modalSaveProfileBtn = document.getElementById('modal-save-profile');
+    const modalDeleteProfileBtn = document.getElementById('modal-delete-profile');
+    const modalCloseBtn = document.getElementById('modal-close');
 
     const setupSection = document.getElementById('setup-section');
     const raceSection = document.getElementById('race-section');
@@ -98,132 +92,97 @@ document.addEventListener('DOMContentLoaded', () => {
         saveParticipants();
     }
 
-    function updateProfileSelect() {
-        profileSelect.innerHTML = '<option value="">-- Load Profile --</option>';
-        Object.keys(profiles).forEach(name => {
-            const option = document.createElement('option');
-            option.value = name;
-            option.textContent = name;
-            profileSelect.appendChild(option);
-        });
+    function updateProfileSelects() {
+        const options = '<option value="">-- Select Profile --</option>';
+        const profileNames = Object.keys(profiles);
+        
+        profileSelect.innerHTML = options + profileNames.map(name => `<option value="${name}">${name}</option>`).join('');
+        modalProfileSelect.innerHTML = '<option value="">-- Create New Profile --</option>' + profileNames.map(name => `<option value="${name}">${name}</option>`).join('');
     }
 
     function saveProfiles() {
         localStorage.setItem('duckRaceProfiles', JSON.stringify(profiles));
     }
 
-    saveProfileBtn.onclick = () => {
-        const profileName = profileNameInput.value.trim();
-        if (!profileName) {
+    openProfileManagerBtn.onclick = () => {
+        modalProfileSelect.value = '';
+        modalProfileName.value = '';
+        modalParticipantArea.value = participants.join('\n');
+        modalDeleteProfileBtn.classList.add('hidden');
+        profileModal.classList.remove('hidden');
+    };
+
+    modalProfileSelect.onchange = () => {
+        const selected = modalProfileSelect.value;
+        if (selected && profiles[selected]) {
+            modalProfileName.value = selected;
+            modalParticipantArea.value = profiles[selected].join('\n');
+            modalDeleteProfileBtn.classList.remove('hidden');
+        } else {
+            modalProfileName.value = '';
+            modalParticipantArea.value = participants.join('\n');
+            modalDeleteProfileBtn.classList.add('hidden');
+        }
+    };
+
+    modalSaveProfileBtn.onclick = () => {
+        const name = modalProfileName.value.trim();
+        const text = modalParticipantArea.value.trim();
+        const names = text.split('\n').map(n => n.trim()).filter(n => n.length > 0).slice(0, 20);
+
+        if (!name) {
             alert('Please enter a profile name.');
             return;
         }
-        if (participants.length === 0) {
-            alert('Add participants before saving a profile.');
+        if (names.length === 0) {
+            alert('Please enter at least one participant.');
             return;
         }
-        profiles[profileName] = [...participants];
+
+        profiles[name] = names;
         saveProfiles();
-        updateProfileSelect();
-        profileNameInput.value = '';
-        alert(`Profile "${profileName}" saved!`);
+        updateProfileSelects();
+        
+        // Auto-load the saved profile
+        participants = [...names];
+        profileSelect.value = name;
+        saveParticipants();
+        updateParticipantList();
+        
+        profileModal.classList.add('hidden');
+        alert(`Profile "${name}" saved and loaded!`);
     };
 
-    loadProfileBtn.onclick = () => {
-        const selected = profileSelect.value;
-        if (selected && profiles[selected]) {
-            participants = [...profiles[selected]];
-            profileNameInput.value = selected; // Populate for editing
-            saveParticipants();
-            updateParticipantList();
-        } else {
-            alert('Please select a profile to load.');
-        }
-    };
-
-    deleteProfileBtn.onclick = () => {
-        const selected = profileSelect.value;
+    modalDeleteProfileBtn.onclick = () => {
+        const selected = modalProfileSelect.value;
         if (selected && profiles[selected]) {
             if (confirm(`Are you sure you want to delete profile "${selected}"?`)) {
                 delete profiles[selected];
                 saveProfiles();
-                updateProfileSelect();
+                updateProfileSelects();
+                modalProfileSelect.value = '';
+                modalProfileName.value = '';
+                modalDeleteProfileBtn.classList.add('hidden');
             }
-        } else {
-            alert('Please select a profile to delete.');
         }
     };
 
-    openImportBtn.onclick = () => {
-        importArea.value = participants.join('\n');
-        importProfileName.value = '';
-        importModal.classList.remove('hidden');
+    modalCloseBtn.onclick = () => {
+        profileModal.classList.add('hidden');
     };
 
-    closeImportBtn.onclick = () => {
-        importModal.classList.add('hidden');
-    };
-
-    function getImportedNames() {
-        const text = importArea.value.trim();
-        return text.split('\n')
-            .map(n => n.trim())
-            .filter(n => n.length > 0)
-            .slice(0, 20);
-    }
-
-    confirmImportBtn.onclick = () => {
-        const names = getImportedNames();
-        if (names.length === 0) {
-            alert('Please enter some names.');
-            return;
+    profileSelect.onchange = () => {
+        const selected = profileSelect.value;
+        if (selected && profiles[selected]) {
+            participants = [...profiles[selected]];
+            saveParticipants();
+            updateParticipantList();
         }
-        participants = names;
-        saveParticipants();
-        updateParticipantList();
-        importModal.classList.add('hidden');
-    };
-
-    saveImportProfileBtn.onclick = () => {
-        const names = getImportedNames();
-        const profileName = importProfileName.value.trim();
-
-        if (names.length === 0) {
-            alert('Please enter some names.');
-            return;
-        }
-        if (!profileName) {
-            alert('Please enter a profile name.');
-            return;
-        }
-
-        profiles[profileName] = [...names];
-        saveProfiles();
-        updateProfileSelect();
-        
-        participants = names;
-        saveParticipants();
-        updateParticipantList();
-
-        importModal.classList.add('hidden');
-        alert(`Profile "${profileName}" saved and loaded!`);
     };
 
     function saveParticipants() {
         localStorage.setItem('duckRaceParticipants', JSON.stringify(participants));
     }
-
-    addParticipantBtn.onclick = () => {
-        const name = participantNameInput.value.trim();
-        if (name && participants.length < 20) {
-            participants.push(name);
-            participantNameInput.value = '';
-            saveParticipants();
-            updateParticipantList();
-        } else if (participants.length >= 20) {
-            alert('Maximum 20 participants allowed.');
-        }
-    };
 
     function startRace() {
         if (participants.length === 0) {
@@ -410,5 +369,5 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     updateParticipantList();
-    updateProfileSelect();
+    updateProfileSelects();
 });
