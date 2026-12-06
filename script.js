@@ -1,4 +1,11 @@
 document.addEventListener('DOMContentLoaded', () => {
+    console.log("DOM content loaded. Starting script initialization (v2026-12-06-1430)...");
+
+    window.onerror = function(message, source, lineno, colno, error) {
+        console.error("GLOBAL ERROR CAUGHT:", message, "at", source, ":", lineno, ":", colno);
+        alert("A script error occurred. Please check the console (F12). Error: " + message);
+        return false;
+    };
     const participantList = document.getElementById('participant-list');
     const themeSelect = document.getElementById('theme-select');
     const durationInput = document.getElementById('duration');
@@ -424,13 +431,24 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    startRaceBtn.onclick = startRace;
-    stopRaceBtn.onclick = stopRace;
-    resetRaceBtn.onclick = () => {
-        leaderboardSection.classList.add('hidden');
-        setupSection.classList.remove('hidden');
-    };
+    if (startRaceBtn) {
+        startRaceBtn.addEventListener('click', startRace);
+        console.log("Start Race button listener attached.");
+    }
+    if (stopRaceBtn) {
+        stopRaceBtn.addEventListener('click', stopRace);
+        console.log("Stop Race button listener attached.");
+    }
+    if (resetRaceBtn) {
+        resetRaceBtn.addEventListener('click', () => {
+            console.log("Reset Race button clicked.");
+            leaderboardSection.classList.add('hidden');
+            setupSection.classList.remove('hidden');
+        });
+        console.log("Reset Race button listener attached.");
+    }
 
     updateParticipantList();
     updateProfileSelects();
+    console.log("Script initialization complete.");
 });
