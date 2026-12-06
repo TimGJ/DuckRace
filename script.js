@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const stopRaceBtn = document.getElementById('stop-race');
     const resetRaceBtn = document.getElementById('reset-race');
 
+    console.log("Initializing Profile Manager UI elements...");
     const profileSelect = document.getElementById('profile-select');
     const createProfileBtn = document.getElementById('create-profile-btn');
     const modifyProfileBtn = document.getElementById('modify-profile-btn');
@@ -18,8 +19,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const modalDeleteProfileBtn = document.getElementById('modal-delete-profile');
     const modalCloseBtn = document.getElementById('modal-close');
 
-    if (!createProfileBtn) console.error("create-profile-btn not found");
-    if (!profileModal) console.error("profile-modal not found");
+    if (!createProfileBtn) console.error("CRITICAL: create-profile-btn not found in DOM");
+    if (!modifyProfileBtn) console.error("CRITICAL: modify-profile-btn not found in DOM");
+    if (!profileModal) console.error("CRITICAL: profile-modal not found in DOM");
+    if (!modalSaveProfileBtn) console.error("CRITICAL: modal-save-profile not found in DOM");
 
     const setupSection = document.getElementById('setup-section');
     const raceSection = document.getElementById('race-section');
@@ -115,112 +118,130 @@ document.addEventListener('DOMContentLoaded', () => {
         localStorage.setItem('duckRaceProfiles', JSON.stringify(profiles));
     }
 
-    createProfileBtn.onclick = () => {
-        modalProfileSelect.value = '';
-        modalProfileName.value = '';
-        modalParticipantArea.value = '';
-        modalDeleteProfileBtn.classList.add('hidden');
-        profileModal.classList.remove('hidden');
-        modalProfileName.focus();
-    };
+    if (createProfileBtn) {
+        createProfileBtn.addEventListener('click', () => {
+            console.log("Create profile clicked");
+            modalProfileSelect.value = '';
+            modalProfileName.value = '';
+            modalParticipantArea.value = '';
+            modalDeleteProfileBtn.classList.add('hidden');
+            profileModal.classList.remove('hidden');
+            modalProfileName.focus();
+        });
+    }
 
-    modifyProfileBtn.onclick = () => {
-        const selected = profileSelect.value;
-        if (!selected) {
-            alert('Please select a profile to modify.');
-            return;
-        }
-        modalProfileSelect.value = selected;
-        modalProfileName.value = selected;
-        modalParticipantArea.value = profiles[selected].join('\n');
-        modalDeleteProfileBtn.classList.remove('hidden');
-        profileModal.classList.remove('hidden');
-    };
-
-    deleteProfileBtn.onclick = () => {
-        const selected = profileSelect.value;
-        if (!selected) {
-            alert('Please select a profile to delete.');
-            return;
-        }
-        if (confirm(`Are you sure you want to delete profile "${selected}"?`)) {
-            delete profiles[selected];
-            saveProfiles();
-            updateProfileSelects();
-            profileSelect.value = '';
-            participants = [];
-            saveParticipants();
-            updateParticipantList();
-        }
-    };
-
-    modalProfileSelect.onchange = () => {
-        const selected = modalProfileSelect.value;
-        if (selected && profiles[selected]) {
+    if (modifyProfileBtn) {
+        modifyProfileBtn.addEventListener('click', () => {
+            console.log("Modify profile clicked");
+            const selected = profileSelect.value;
+            if (!selected) {
+                alert('Please select a profile to modify.');
+                return;
+            }
+            modalProfileSelect.value = selected;
             modalProfileName.value = selected;
             modalParticipantArea.value = profiles[selected].join('\n');
             modalDeleteProfileBtn.classList.remove('hidden');
-        } else {
-            modalProfileName.value = '';
-            modalParticipantArea.value = participants.join('\n');
-            modalDeleteProfileBtn.classList.add('hidden');
-        }
-    };
+            profileModal.classList.remove('hidden');
+        });
+    }
 
-    modalSaveProfileBtn.onclick = () => {
-        const name = modalProfileName.value.trim();
-        const text = modalParticipantArea.value.trim();
-        const names = text.split('\n').map(n => n.trim()).filter(n => n.length > 0).slice(0, 20);
-
-        if (!name) {
-            alert('Please enter a profile name.');
-            return;
-        }
-        if (names.length === 0) {
-            alert('Please enter at least one participant.');
-            return;
-        }
-
-        profiles[name] = names;
-        saveProfiles();
-        updateProfileSelects();
-        
-        // Auto-load the saved profile
-        participants = [...names];
-        profileSelect.value = name;
-        saveParticipants();
-        updateParticipantList();
-        
-        profileModal.classList.add('hidden');
-        alert(`Profile "${name}" saved and loaded!`);
-    };
-
-    modalDeleteProfileBtn.onclick = () => {
-        const selected = modalProfileSelect.value;
-        if (selected && profiles[selected]) {
+    if (deleteProfileBtn) {
+        deleteProfileBtn.addEventListener('click', () => {
+            const selected = profileSelect.value;
+            if (!selected) {
+                alert('Please select a profile to delete.');
+                return;
+            }
             if (confirm(`Are you sure you want to delete profile "${selected}"?`)) {
                 delete profiles[selected];
                 saveProfiles();
                 updateProfileSelects();
-                modalProfileSelect.value = '';
+                profileSelect.value = '';
+                participants = [];
+                saveParticipants();
+                updateParticipantList();
+            }
+        });
+    }
+
+    if (modalProfileSelect) {
+        modalProfileSelect.addEventListener('change', () => {
+            const selected = modalProfileSelect.value;
+            if (selected && profiles[selected]) {
+                modalProfileName.value = selected;
+                modalParticipantArea.value = profiles[selected].join('\n');
+                modalDeleteProfileBtn.classList.remove('hidden');
+            } else {
                 modalProfileName.value = '';
+                modalParticipantArea.value = participants.join('\n');
                 modalDeleteProfileBtn.classList.add('hidden');
             }
-        }
-    };
+        });
+    }
 
-    modalCloseBtn.onclick = () => {
-        profileModal.classList.add('hidden');
-    };
+    if (modalSaveProfileBtn) {
+        modalSaveProfileBtn.addEventListener('click', () => {
+            const name = modalProfileName.value.trim();
+            const text = modalParticipantArea.value.trim();
+            const names = text.split('\n').map(n => n.trim()).filter(n => n.length > 0).slice(0, 20);
 
-    profileSelect.onchange = () => {
-        const selected = profileSelect.value;
-        if (selected && profiles[selected]) {
-            participants = [...profiles[selected]];
+            if (!name) {
+                alert('Please enter a profile name.');
+                return;
+            }
+            if (names.length === 0) {
+                alert('Please enter at least one participant.');
+                return;
+            }
+
+            profiles[name] = names;
+            saveProfiles();
+            updateProfileSelects();
+            
+            // Auto-load the saved profile
+            participants = [...names];
+            profileSelect.value = name;
             saveParticipants();
             updateParticipantList();
-        }
-    };
+            
+            profileModal.classList.add('hidden');
+            alert(`Profile "${name}" saved and loaded!`);
+        });
+    }
+
+    if (modalDeleteProfileBtn) {
+        modalDeleteProfileBtn.addEventListener('click', () => {
+            const selected = modalProfileSelect.value;
+            if (selected && profiles[selected]) {
+                if (confirm(`Are you sure you want to delete profile "${selected}"?`)) {
+                    delete profiles[selected];
+                    saveProfiles();
+                    updateProfileSelects();
+                    modalProfileSelect.value = '';
+                    modalProfileName.value = '';
+                    modalDeleteProfileBtn.classList.add('hidden');
+                }
+            }
+        });
+    }
+
+    if (modalCloseBtn) {
+        modalCloseBtn.addEventListener('click', () => {
+            profileModal.classList.add('hidden');
+        });
+    }
+
+    if (profileSelect) {
+        profileSelect.addEventListener('change', () => {
+            const selected = profileSelect.value;
+            if (selected && profiles[selected]) {
+                participants = [...profiles[selected]];
+                saveParticipants();
+                updateParticipantList();
+            }
+        });
+    }
 
     function saveParticipants() {
         localStorage.setItem('duckRaceParticipants', JSON.stringify(participants));
