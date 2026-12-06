@@ -1,49 +1,14 @@
-console.log("Script File Parse Start (v2026-12-06-1650)...");
+console.log("Script File Parse Start (v2026-12-06-1700)...");
+alert("DEBUG: script.js is parsing - v1700");
 
-/**
- * GLOBAL ERROR HANDLING - Very first thing
- */
-window.onerror = function(message, source, lineno, colno, error) {
-    const errorMsg = `GLOBAL ERROR: ${message} at ${source}:${lineno}:${colno}`;
-    console.error(errorMsg);
-    // Create a visible error overlay if one doesn't exist
-    let overlay = document.getElementById('debug-error-overlay');
-    if (!overlay) {
-        overlay = document.createElement('div');
-        overlay.id = 'debug-error-overlay';
-        overlay.style = "position:fixed;top:0;left:0;width:100%;background:red;color:white;z-index:99999;padding:10px;font-family:monospace;font-size:12px;";
-        document.body.prepend(overlay);
-    }
-    overlay.textContent = errorMsg;
-    return false;
-};
-
-// Data state
-let participants = [];
-let profiles = {};
-
-// Helper functions for state management
-function saveProfiles() {
-    console.log("Saving profiles to localStorage", profiles);
-    localStorage.setItem('duckRaceProfiles', JSON.stringify(profiles));
-}
-
-function saveParticipants() {
-    console.log("Saving participants to localStorage", participants);
-    localStorage.setItem('duckRaceParticipants', JSON.stringify(participants));
-}
-
-/**
- * CORE MODAL LOGIC - EXPOSED TO WINDOW
- */
+// Move all window functions to the very top to ensure they are available
 window.showModal = function(visible) {
     console.log("window.showModal executing: " + visible);
     const modal = document.getElementById('profile-modal');
     if (!modal) {
-        console.error("CRITICAL: Modal element #profile-modal not found in DOM");
+        alert("CRITICAL ERROR: #profile-modal NOT FOUND");
         return;
     }
-    
     if (visible) {
         modal.style.setProperty('display', 'flex', 'important');
         const nameInput = document.getElementById('modal-profile-name');
@@ -60,7 +25,7 @@ window.saveProfile = function() {
     const profileSelect = document.getElementById('profile-select');
     
     if (!modalProfileName || !modalParticipantArea) {
-        console.error("Save Profile failed: DOM elements missing");
+        alert("CRITICAL ERROR: Modal elements missing");
         return;
     }
     
@@ -80,18 +45,17 @@ window.saveProfile = function() {
         return;
     }
 
+    if (typeof profiles === 'undefined') window.profiles = {};
     profiles[name] = names;
-    saveProfiles();
     
-    // Update UI
+    if (window.saveProfiles) window.saveProfiles();
     if (window.updateProfileSelects) window.updateProfileSelects();
     
-    participants = [...names];
+    window.participants = [...names];
     if (profileSelect) profileSelect.value = name;
     if (window.updateParticipantList) window.updateParticipantList();
     
     window.showModal(false);
-    console.log(`Profile "${name}" saved.`);
 };
 
 window.modifyProfile = function() {
@@ -116,6 +80,7 @@ window.modifyProfile = function() {
     }
     if (modalDeleteBtn) modalDeleteBtn.style.display = 'inline-block';
     
+    console.log("Showing modal via modifyProfile");
     window.showModal(true);
 };
 
@@ -129,10 +94,10 @@ window.deleteProfile = function() {
     }
     if (confirm(`Are you sure you want to delete profile "${selected}"?`)) {
         delete profiles[selected];
-        saveProfiles();
+        if (window.saveProfiles) window.saveProfiles();
         if (window.updateProfileSelects) window.updateProfileSelects();
         profileSelect.value = '';
-        participants = [];
+        window.participants = [];
         if (window.updateParticipantList) window.updateParticipantList();
     }
 };
@@ -143,11 +108,43 @@ window.deleteModalProfile = function() {
     if (selected && profiles[selected]) {
         if (confirm(`Are you sure you want to delete profile "${selected}"?`)) {
             delete profiles[selected];
-            saveProfiles();
+            if (window.saveProfiles) window.saveProfiles();
             if (window.updateProfileSelects) window.updateProfileSelects();
             window.showModal(false);
         }
     }
+};
+
+/**
+ * GLOBAL ERROR HANDLING - Very first thing after basic window functions
+ */
+window.onerror = function(message, source, lineno, colno, error) {
+    const errorMsg = `GLOBAL ERROR: ${message} at ${source}:${lineno}:${colno}`;
+    console.error(errorMsg);
+    alert(errorMsg); // Add alert for visibility
+    let overlay = document.getElementById('debug-error-overlay');
+    if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'debug-error-overlay';
+        overlay.style = "position:fixed;top:0;left:0;width:100%;background:red;color:white;z-index:99999;padding:10px;font-family:monospace;font-size:12px;";
+        document.body.prepend(overlay);
+    }
+    overlay.textContent = errorMsg;
+    return false;
+};
+
+// Data state - using window to ensure they are truly global
+window.participants = [];
+window.profiles = {};
+
+    window.saveProfiles = function() {
+    console.log("Saving profiles to localStorage", window.profiles);
+    localStorage.setItem('duckRaceProfiles', JSON.stringify(window.profiles));
+};
+
+window.saveParticipants = function() {
+    console.log("Saving participants to localStorage", window.participants);
+    localStorage.setItem('duckRaceParticipants', JSON.stringify(window.participants));
 };
 
 /**
@@ -159,7 +156,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Diagnostic indicator
     const versionDisplay = document.getElementById('debug-version');
     if (versionDisplay) {
-        versionDisplay.textContent = "Deployment ID: 2026-12-06-1650 | JS Loaded: Yes";
+        versionDisplay.textContent = "Deployment ID: 2026-12-06-1700 | JS Loaded: Yes";
         versionDisplay.style.color = "green";
     }
 
@@ -181,8 +178,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Load Data
     try {
-        participants = JSON.parse(localStorage.getItem('duckRaceParticipants')) || [];
-        profiles = JSON.parse(localStorage.getItem('duckRaceProfiles')) || {};
+        window.participants = JSON.parse(localStorage.getItem('duckRaceParticipants')) || [];
+        window.profiles = JSON.parse(localStorage.getItem('duckRaceProfiles')) || {};
     } catch (e) {
         console.error("Storage Load Error:", e);
     }
@@ -201,7 +198,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function updateParticipantList() {
         if (!participantList) return;
         participantList.innerHTML = '';
-        participants.forEach((name, index) => {
+        window.participants.forEach((name, index) => {
             const li = document.createElement('li');
             li.innerHTML = `
                 <span class="participant-name-text">${name}</span>
@@ -214,14 +211,14 @@ document.addEventListener('DOMContentLoaded', () => {
             li.querySelector('.edit-btn').onclick = () => {
                 const newName = prompt('Edit participant name:', name);
                 if (newName && newName.trim()) {
-                    participants[index] = newName.trim();
+                    window.participants[index] = newName.trim();
                     saveParticipants();
                     updateParticipantList();
                 }
             };
             
             li.querySelector('.remove-btn').onclick = () => {
-                participants.splice(index, 1);
+                window.participants.splice(index, 1);
                 saveParticipants();
                 updateParticipantList();
             };
@@ -234,7 +231,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateProfileSelects() {
         if (!profileSelect || !modalProfileSelect) return;
-        const profileNames = Object.keys(profiles);
+        const profileNames = Object.keys(window.profiles);
         const options = '<option value="">-- Select Profile --</option>' + 
             profileNames.map(n => `<option value="${n}">${n}</option>`).join('');
         profileSelect.innerHTML = options;
@@ -247,8 +244,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (profileSelect) {
         profileSelect.addEventListener('change', () => {
             const selected = profileSelect.value;
-            if (selected && profiles[selected]) {
-                participants = [...profiles[selected]];
+            if (selected && window.profiles[selected]) {
+                window.participants = [...window.profiles[selected]];
                 updateParticipantList();
             }
         });
@@ -260,9 +257,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const nameInput = document.getElementById('modal-profile-name');
             const areaInput = document.getElementById('modal-participant-area');
             const deleteBtn = document.getElementById('modal-delete-profile');
-            if (selected && profiles[selected]) {
+            if (selected && window.profiles[selected]) {
                 if (nameInput) nameInput.value = selected;
-                if (areaInput) areaInput.value = profiles[selected].join('\n');
+                if (areaInput) areaInput.value = window.profiles[selected].join('\n');
                 if (deleteBtn) deleteBtn.style.display = 'inline-block';
             } else {
                 if (nameInput) nameInput.value = '';
@@ -289,7 +286,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function startRace() {
-        if (participants.length === 0) {
+        if (window.participants.length === 0) {
             alert('Add some participants first!');
             return;
         }
@@ -310,7 +307,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const availableAvatars = shuffle([...themes[selectedTheme]]);
 
-        participants.forEach((name, index) => {
+        window.participants.forEach((name, index) => {
             const lane = document.createElement('div');
             lane.className = 'participant-lane';
             
