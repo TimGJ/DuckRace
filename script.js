@@ -1,11 +1,15 @@
 /**
  * Duck Race Timer - script.js
- * Version: 2026-12-06-1800
+ * Version: 2026-12-06-profiles-1
  */
 
 // --- Global State ---
 var participants = [];
-var profiles = {};
+var profiles = Object.create(null);
+var selectedProfile = '';
+var editingProfile = '';
+const maxParticipants = 20;
+const profileStateKey = 'duckRaceState';
 var raceInterval = null;
 var timerInterval = null;
 var remainingTime = 0;
@@ -35,178 +39,189 @@ function getEl(id) {
     return el;
 }
 
-// --- Data Persistence ---
-function saveAll() {
+// --- Participant Profiles ---
+function showProfileMessage(id, message) {
+    const element = getEl(id);
+    element.textContent = message;
+    element.hidden = !message;
+}
+
+function readStoredValue(key) {
     try {
-        localStorage.setItem('duckRaceProfiles', JSON.stringify(profiles));
-        localStorage.setItem('duckRaceParticipants', JSON.stringify(participants));
-    } catch (e) {
-        log("Save Error: " + e.message);
+        return JSON.parse(localStorage.getItem(key));
+    } catch (error) {
+        log('Could not read ' + key + ': ' + error.message);
+        return null;
     }
 }
 
-// --- UI Update Logic ---
+function normalizeParticipants(names) {
+    if (!Array.isArray(names)) return [];
+    return names.filter(name => typeof name === 'string')
+        .map(name => name.trim())
+        .filter(Boolean)
+        .slice(0, maxParticipants);
+}
+
+function loadProfileState() {
+    const saved = readStoredValue(profileStateKey);
+    const savedProfiles = saved ? saved.profiles : readStoredValue('duckRaceProfiles');
+    const savedParticipants = saved ? saved.participants : readStoredValue('duckRaceParticipants');
+
+    for (const [name, names] of Object.entries(savedProfiles || {})) {
+        const roster = normalizeParticipants(names);
+        if (name && roster.length) profiles[name] = roster;
+    }
+    participants = normalizeParticipants(savedParticipants);
+    if (saved && Object.hasOwn(profiles, saved.selectedProfile)) {
+        selectedProfile = saved.selectedProfile;
+    }
+}
+
+function saveProfileState(nextProfiles, nextParticipants, nextSelection) {
+    const errorTarget = getEl('profile-modal').open ? 'profile-form-error' : 'profile-status';
+    try {
+        localStorage.setItem(profileStateKey, JSON.stringify({
+            profiles: nextProfiles,
+            participants: nextParticipants,
+            selectedProfile: nextSelection
+        }));
+    } catch (error) {
+        log('Storage save error: ' + error.message);
+        showProfileMessage(errorTarget, 'Could not save changes in this browser. Check that browser storage is available and try again.');
+        return false;
+    }
+
+    profiles = nextProfiles;
+    participants = nextParticipants;
+    selectedProfile = nextSelection;
+    showProfileMessage('profile-status', '');
+    updateProfileDropdown();
+    updateParticipantList();
+    return true;
+}
+
 function updateParticipantList() {
-    var listEl = getEl('participant-list');
-    if (!listEl) return;
-    listEl.innerHTML = '';
-    
-    participants.forEach(function(name, index) {
-        var li = document.createElement('li');
-        li.innerHTML = '<span class="participant-name-text">' + name + '</span>' +
+    const list = getEl('participant-list');
+    list.replaceChildren();
+
+    participants.forEach((name, index) => {
+        const item = document.createElement('li');
+        item.innerHTML = '<span class="participant-name-text"></span>' +
             '<div class="btn-group">' +
-            '<button class="edit-btn" title="Edit">✎</button>' +
-            '<button class="remove-btn" title="Remove">✖</button>' +
+            '<button type="button" class="edit-btn" title="Edit">✎</button>' +
+            '<button type="button" class="remove-btn" title="Remove">✖</button>' +
             '</div>';
-        
-        li.querySelector('.edit-btn').onclick = function() {
-            var newName = prompt('Edit participant name:', name);
-            if (newName && newName.trim()) {
-                participants[index] = newName.trim();
-                saveAll();
-                updateParticipantList();
+        item.querySelector('.participant-name-text').textContent = name;
+
+        const edit = item.querySelector('.edit-btn');
+        edit.setAttribute('aria-label', 'Edit ' + name);
+        edit.addEventListener('click', () => {
+            const newName = prompt('Edit participant name:', name)?.trim();
+            if (!newName) return;
+
+            const roster = participants.slice();
+            roster[index] = newName;
+            if (saveProfileState(profiles, roster, selectedProfile)) {
+                list.children[index].querySelector('.edit-btn').focus();
             }
-        };
-        
-        li.querySelector('.remove-btn').onclick = function() {
-            participants.splice(index, 1);
-            saveAll();
-            updateParticipantList();
-        };
-        
-        listEl.appendChild(li);
+        });
+
+        const remove = item.querySelector('.remove-btn');
+        remove.setAttribute('aria-label', 'Remove ' + name);
+        remove.addEventListener('click', () => {
+            const roster = participants.filter((_, participantIndex) => participantIndex !== index);
+            if (saveProfileState(profiles, roster, selectedProfile)) {
+                const nextItem = list.children[index] || list.lastElementChild;
+                (nextItem ? nextItem.querySelector('.remove-btn') : getEl('profile-select')).focus();
+            }
+        });
+
+        list.appendChild(item);
     });
 }
 
-function updateProfileDropdowns() {
-    var profileNames = Object.keys(profiles).sort();
-    var mainSelect = getEl('profile-select');
-    var modalSelect = getEl('modal-profile-select');
-    
-    if (mainSelect) {
-        var mainOptions = '<option value="">-- Select Profile --</option>';
-        profileNames.forEach(function(n) { mainOptions += '<option value="' + n + '">' + n + '</option>'; });
-        mainSelect.innerHTML = mainOptions;
-    }
-    
-    if (modalSelect) {
-        var modalOptions = '<option value="">-- Create New Profile --</option>';
-        profileNames.forEach(function(n) { modalOptions += '<option value="' + n + '">' + n + '</option>'; });
-        modalSelect.innerHTML = modalOptions;
-    }
+function updateProfileDropdown() {
+    const select = getEl('profile-select');
+    select.replaceChildren(new Option('-- Select Profile --', ''));
+    Object.keys(profiles).sort().forEach(name => select.add(new Option(name, name)));
+    select.value = selectedProfile;
+    getEl('modify-profile-btn').disabled = !selectedProfile;
+    getEl('delete-profile-btn').disabled = !selectedProfile;
 }
 
-// --- Event Handlers ---
-function onProfileChange() {
-    var val = getEl('profile-select').value;
-    if (val && profiles[val]) {
-        participants = JSON.parse(JSON.stringify(profiles[val]));
-        updateParticipantList();
-        saveAll();
-        log("Profile selected: " + val);
-    }
-}
-
-function onModifyClick() {
-    var val = getEl('profile-select').value;
-    if (!val) return alert('Select a profile to modify.');
-    openModal(true, val);
-}
-
-function onDeleteClick() {
-    var val = getEl('profile-select').value;
-    if (!val) return alert('Select a profile to delete.');
-    deleteProfile(val);
-}
-
-function onModalProfileChange() {
-    var val = getEl('modal-profile-select').value;
-    if (val && profiles[val]) {
-        getEl('modal-profile-name').value = val;
-        getEl('modal-participant-area').value = profiles[val].join('\n');
-        getEl('modal-delete-profile').style.display = 'inline-block';
+function selectProfile(event) {
+    const name = event.target.value;
+    const roster = name ? profiles[name].slice() : participants;
+    if (saveProfileState(profiles, roster, name)) {
+        if (name) log('Profile selected: ' + name);
     } else {
-        getEl('modal-profile-name').value = '';
-        getEl('modal-participant-area').value = '';
-        getEl('modal-delete-profile').style.display = 'none';
+        event.target.value = selectedProfile;
     }
 }
 
-function onModalDeleteClick() {
-    deleteProfile(getEl('modal-profile-select').value);
+function openProfileDialog(name) {
+    editingProfile = name;
+    getEl('profile-modal-title').textContent = name ? 'Modify Profile' : 'Create Profile';
+    getEl('modal-profile-name').value = name;
+    getEl('modal-participant-area').value = name ? profiles[name].join('\n') : '';
+    showProfileMessage('profile-form-error', '');
+    getEl('profile-modal').showModal();
+    log(name ? 'Editing profile: ' + name : 'Creating a profile.');
 }
 
-// --- Profile Management ---
-function openModal(show, profileName) {
-    log("openModal: " + show + (profileName ? ", name: " + profileName : ""));
-    var modal = getEl('profile-modal');
-    if (!modal) return;
+function saveProfile(event) {
+    event.preventDefault();
+    const nameInput = getEl('modal-profile-name');
+    const area = getEl('modal-participant-area');
+    const name = nameInput.value.trim();
+    const roster = area.value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    showProfileMessage('profile-form-error', '');
 
-    if (show) {
-        if (profileName && profiles[profileName]) {
-            getEl('modal-profile-select').value = profileName;
-            getEl('modal-profile-name').value = profileName;
-            getEl('modal-participant-area').value = profiles[profileName].join('\n');
-            getEl('modal-delete-profile').style.display = 'inline-block';
-        } else {
-            getEl('modal-profile-select').value = '';
-            getEl('modal-profile-name').value = '';
-            getEl('modal-participant-area').value = '';
-            getEl('modal-delete-profile').style.display = 'none';
-        }
-        modal.style.display = 'flex';
-        setTimeout(function() {
-            var input = getEl('modal-profile-name');
-            if (input) input.focus();
-        }, 100);
-    } else {
-        modal.style.display = 'none';
+    if (!name || (name !== editingProfile && Object.hasOwn(profiles, name))) {
+        showProfileMessage('profile-form-error', name ? 'A profile with that name already exists.' : 'Enter a profile name.');
+        nameInput.focus();
+        return;
+    }
+
+    if (!roster.length || roster.length > maxParticipants) {
+        showProfileMessage('profile-form-error', 'Enter between 1 and ' + maxParticipants + ' participant names.');
+        area.focus();
+        return;
+    }
+
+    const nextProfiles = Object.assign(Object.create(null), profiles);
+    if (editingProfile && editingProfile !== name) delete nextProfiles[editingProfile];
+    nextProfiles[name] = roster;
+
+    if (saveProfileState(nextProfiles, roster.slice(), name)) {
+        getEl('profile-modal').close();
+        log('Profile saved: ' + name);
     }
 }
 
-function saveProfile() {
-    var nameInput = getEl('modal-profile-name');
-    var areaInput = getEl('modal-participant-area');
-    if (!nameInput || !areaInput) return;
+function deleteSelectedProfile() {
+    if (!selectedProfile || !confirm("Delete profile '" + selectedProfile + "'?")) return;
+    const name = selectedProfile;
+    const nextProfiles = Object.assign(Object.create(null), profiles);
+    delete nextProfiles[name];
 
-    var name = nameInput.value.trim();
-    var rawNames = areaInput.value.trim();
-    
-    if (!name) return alert('Please enter a profile name.');
-    
-    var names = rawNames.split('\n')
-        .map(function(n) { return n.trim(); })
-        .filter(function(n) { return n.length > 0; })
-        .slice(0, 20);
-        
-    if (names.length === 0) return alert('Please enter at least one participant.');
-    
-    profiles[name] = names;
-    participants = JSON.parse(JSON.stringify(names));
-    
-    log("Profile '" + name + "' saved.");
-    saveAll();
-    updateProfileDropdowns();
-    var mainSelect = getEl('profile-select');
-    if (mainSelect) mainSelect.value = name;
-    updateParticipantList();
-    openModal(false);
+    if (saveProfileState(nextProfiles, [], '')) {
+        getEl('profile-select').focus();
+        log('Profile deleted: ' + name);
+    }
 }
 
-function deleteProfile(name) {
-    if (!name || !profiles[name]) return;
-    if (confirm("Delete profile '" + name + "'?")) {
-        delete profiles[name];
-        var mainSelect = getEl('profile-select');
-        if (mainSelect && mainSelect.value === name) {
-            mainSelect.value = '';
-            participants = [];
-        }
-        saveAll();
-        updateProfileDropdowns();
-        updateParticipantList();
-        openModal(false);
-        log("Profile '" + name + "' deleted.");
+function resetAppState() {
+    if (!confirm('Delete all Duck Race profiles and participant lists saved in this browser?')) return;
+    try {
+        localStorage.removeItem('duckRaceProfiles');
+        localStorage.removeItem('duckRaceParticipants');
+        localStorage.removeItem(profileStateKey);
+        location.reload();
+    } catch (error) {
+        log('Storage reset error: ' + error.message);
+        showProfileMessage('profile-status', 'Could not reset Duck Race storage in this browser.');
     }
 }
 
@@ -367,7 +382,8 @@ function showLeaderboard() {
             '<div class="avatar-thumb" style="' + thumbStyle + '" title="' + filename + '">' +
             (isPng ? '' : p.avatarContent) +
             '</div>' +
-            '<span class="name">' + p.name + '</span>';
+            '<span class="name"></span>';
+        li.querySelector('.name').textContent = p.name;
         listEl.appendChild(li);
     });
 }
@@ -378,15 +394,14 @@ function resetRace() {
 }
 
 // --- Initialization ---
-window.onload = function() {
-    log("Initializing Duck Race App (v1800)...");
-    try {
-        profiles = JSON.parse(localStorage.getItem('duckRaceProfiles')) || {};
-        participants = JSON.parse(localStorage.getItem('duckRaceParticipants')) || [];
-    } catch (e) {
-        log("Storage Load Error: " + e.message);
-    }
-    updateParticipantList();
-    updateProfileDropdowns();
-    log("App ready.");
-};
+loadProfileState();
+updateProfileDropdown();
+updateParticipantList();
+getEl('profile-select').addEventListener('change', selectProfile);
+getEl('create-profile-btn').addEventListener('click', () => openProfileDialog(''));
+getEl('modify-profile-btn').addEventListener('click', () => openProfileDialog(selectedProfile));
+getEl('delete-profile-btn').addEventListener('click', deleteSelectedProfile);
+getEl('profile-form').addEventListener('submit', saveProfile);
+getEl('modal-close').addEventListener('click', () => getEl('profile-modal').close());
+getEl('reset-app-state').addEventListener('click', resetAppState);
+log('Duck Race ready (2026-12-06-profiles-1).');
