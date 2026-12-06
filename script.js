@@ -1,256 +1,218 @@
 /**
  * Duck Race Timer - script.js
- * Version: 2026-12-06-1700
+ * Version: 2026-12-06-1800
  */
 
-// Debug Logger
+// --- Global State ---
+var participants = [];
+var profiles = {};
+var raceInterval = null;
+var timerInterval = null;
+var remainingTime = 0;
+var finishedParticipants = [];
+
+// --- Debug Logger ---
 function log(msg) {
     console.log(msg);
-    const logEl = document.getElementById('debug-log');
+    var logEl = document.getElementById('debug-log');
     if (logEl) {
-        const div = document.createElement('div');
-        div.textContent = `${new Date().toLocaleTimeString()}: ${msg}`;
+        var div = document.createElement('div');
+        div.textContent = new Date().toLocaleTimeString() + ": " + msg;
         logEl.appendChild(div);
         logEl.scrollTop = logEl.scrollHeight;
     }
 }
 
-window.onerror = (msg, url, lineNo, columnNo, error) => {
-    log(`Error: ${msg} at line ${lineNo}`);
+window.onerror = function(msg, url, lineNo, columnNo, error) {
+    log("Global Error: " + msg + " at line " + lineNo);
     return false;
 };
 
-document.addEventListener('DOMContentLoaded', () => {
-    log("Initializing Duck Race App...");
+// --- Helper to get elements dynamically ---
+function getEl(id) {
+    var el = document.getElementById(id);
+    if (!el) log("Warning: Element not found: " + id);
+    return el;
+}
 
-    // --- State ---
-    let participants = [];
-    let profiles = {};
-
-    // Load initial data
+// --- Data Persistence ---
+function saveAll() {
     try {
-        profiles = JSON.parse(localStorage.getItem('duckRaceProfiles')) || {};
-        participants = JSON.parse(localStorage.getItem('duckRaceParticipants')) || [];
-    } catch (e) {
-        log("Storage Load Error: " + e.message);
-    }
-
-    // --- DOM Elements ---
-    const elements = {
-        participantList: document.getElementById('participant-list'),
-        profileSelect: document.getElementById('profile-select'),
-        themeSelect: document.getElementById('theme-select'),
-        durationInput: document.getElementById('duration'),
-        startRaceBtn: document.getElementById('start-race'),
-        stopRaceBtn: document.getElementById('stop-race'),
-        resetRaceBtn: document.getElementById('reset-race'),
-        
-        createBtn: document.getElementById('create-profile-btn'),
-        modifyBtn: document.getElementById('modify-profile-btn'),
-        deleteBtn: document.getElementById('delete-profile-btn'),
-        
-        modal: document.getElementById('profile-modal'),
-        modalProfileSelect: document.getElementById('modal-profile-select'),
-        modalNameInput: document.getElementById('modal-profile-name'),
-        modalTextArea: document.getElementById('modal-participant-area'),
-        modalSaveBtn: document.getElementById('modal-save-profile'),
-        modalDeleteBtn: document.getElementById('modal-delete-profile'),
-        modalCloseBtn: document.getElementById('modal-close'),
-        
-        setupSection: document.getElementById('setup-section'),
-        raceSection: document.getElementById('race-section'),
-        leaderboardSection: document.getElementById('leaderboard-section'),
-        timerDisplay: document.getElementById('timer-display'),
-        participantsContainer: document.getElementById('participants-container'),
-        leaderboardList: document.getElementById('leaderboard-list')
-    };
-
-    // Check if all critical elements were found
-    for (const key in elements) {
-        if (!elements[key]) {
-            log(`Critical Element Missing: ${key}`);
-        }
-    }
-
-    // --- Data Persistence ---
-    function saveAll() {
         localStorage.setItem('duckRaceProfiles', JSON.stringify(profiles));
         localStorage.setItem('duckRaceParticipants', JSON.stringify(participants));
+    } catch (e) {
+        log("Save Error: " + e.message);
     }
+}
 
-    // --- UI Update Logic ---
-    function updateParticipantList() {
-        if (!elements.participantList) return;
-        elements.participantList.innerHTML = '';
+// --- UI Update Logic ---
+function updateParticipantList() {
+    var listEl = getEl('participant-list');
+    if (!listEl) return;
+    listEl.innerHTML = '';
+    
+    participants.forEach(function(name, index) {
+        var li = document.createElement('li');
+        li.innerHTML = '<span class="participant-name-text">' + name + '</span>' +
+            '<div class="btn-group">' +
+            '<button class="edit-btn" title="Edit">✎</button>' +
+            '<button class="remove-btn" title="Remove">✖</button>' +
+            '</div>';
         
-        participants.forEach((name, index) => {
-            const li = document.createElement('li');
-            li.innerHTML = `
-                <span class="participant-name-text">${name}</span>
-                <div class="btn-group">
-                    <button class="edit-btn" title="Edit">✎</button>
-                    <button class="remove-btn" title="Remove">✖</button>
-                </div>
-            `;
-            
-            li.querySelector('.edit-btn').onclick = () => {
-                const newName = prompt('Edit participant name:', name);
-                if (newName && newName.trim()) {
-                    participants[index] = newName.trim();
-                    saveAll();
-                    updateParticipantList();
-                }
-            };
-            
-            li.querySelector('.remove-btn').onclick = () => {
-                participants.splice(index, 1);
+        li.querySelector('.edit-btn').onclick = function() {
+            var newName = prompt('Edit participant name:', name);
+            if (newName && newName.trim()) {
+                participants[index] = newName.trim();
                 saveAll();
                 updateParticipantList();
-            };
-            
-            elements.participantList.appendChild(li);
-        });
-    }
-
-    function updateProfileDropdowns() {
-        const profileNames = Object.keys(profiles).sort();
-        
-        const mainOptions = ['<option value="">-- Select Profile --</option>']
-            .concat(profileNames.map(n => `<option value="${n}">${n}</option>`))
-            .join('');
-        elements.profileSelect.innerHTML = mainOptions;
-        
-        const modalOptions = ['<option value="">-- Create New Profile --</option>']
-            .concat(profileNames.map(n => `<option value="${n}">${n}</option>`))
-            .join('');
-        elements.modalProfileSelect.innerHTML = modalOptions;
-    }
-
-    // --- Profile Management ---
-    function openModal(show, profileName = '') {
-        log(`openModal: show=${show}, name=${profileName}`);
-        if (show) {
-            if (profileName && profiles[profileName]) {
-                elements.modalProfileSelect.value = profileName;
-                elements.modalNameInput.value = profileName;
-                elements.modalTextArea.value = profiles[profileName].join('\n');
-                elements.modalDeleteBtn.style.display = 'inline-block';
-            } else {
-                elements.modalProfileSelect.value = '';
-                elements.modalNameInput.value = '';
-                elements.modalTextArea.value = '';
-                elements.modalDeleteBtn.style.display = 'none';
             }
-            
-            elements.modal.style.display = 'flex';
-            setTimeout(() => {
-                if (elements.modalNameInput) elements.modalNameInput.focus();
-            }, 100);
-        } else {
-            elements.modal.style.display = 'none';
-        }
+        };
+        
+        li.querySelector('.remove-btn').onclick = function() {
+            participants.splice(index, 1);
+            saveAll();
+            updateParticipantList();
+        };
+        
+        listEl.appendChild(li);
+    });
+}
+
+function updateProfileDropdowns() {
+    var profileNames = Object.keys(profiles).sort();
+    var mainSelect = getEl('profile-select');
+    var modalSelect = getEl('modal-profile-select');
+    
+    if (mainSelect) {
+        var mainOptions = '<option value="">-- Select Profile --</option>';
+        profileNames.forEach(function(n) { mainOptions += '<option value="' + n + '">' + n + '</option>'; });
+        mainSelect.innerHTML = mainOptions;
     }
+    
+    if (modalSelect) {
+        var modalOptions = '<option value="">-- Create New Profile --</option>';
+        profileNames.forEach(function(n) { modalOptions += '<option value="' + n + '">' + n + '</option>'; });
+        modalSelect.innerHTML = modalOptions;
+    }
+}
 
-    // Expose for global access if needed
-    window.openModal = openModal;
-    window.saveProfile = saveProfile;
-    window.deleteProfile = deleteProfile;
+// --- Event Handlers ---
+function onProfileChange() {
+    var val = getEl('profile-select').value;
+    if (val && profiles[val]) {
+        participants = JSON.parse(JSON.stringify(profiles[val]));
+        updateParticipantList();
+        saveAll();
+        log("Profile selected: " + val);
+    }
+}
 
-    function saveProfile() {
-        const name = elements.modalNameInput.value.trim();
-        const rawNames = elements.modalTextArea.value.trim();
+function onModifyClick() {
+    var val = getEl('profile-select').value;
+    if (!val) return alert('Select a profile to modify.');
+    openModal(true, val);
+}
+
+function onDeleteClick() {
+    var val = getEl('profile-select').value;
+    if (!val) return alert('Select a profile to delete.');
+    deleteProfile(val);
+}
+
+function onModalProfileChange() {
+    var val = getEl('modal-profile-select').value;
+    if (val && profiles[val]) {
+        getEl('modal-profile-name').value = val;
+        getEl('modal-participant-area').value = profiles[val].join('\n');
+        getEl('modal-delete-profile').style.display = 'inline-block';
+    } else {
+        getEl('modal-profile-name').value = '';
+        getEl('modal-participant-area').value = '';
+        getEl('modal-delete-profile').style.display = 'none';
+    }
+}
+
+function onModalDeleteClick() {
+    deleteProfile(getEl('modal-profile-select').value);
+}
+
+// --- Profile Management ---
+function openModal(show, profileName) {
+    log("openModal: " + show + (profileName ? ", name: " + profileName : ""));
+    var modal = getEl('profile-modal');
+    if (!modal) return;
+
+    if (show) {
+        if (profileName && profiles[profileName]) {
+            getEl('modal-profile-select').value = profileName;
+            getEl('modal-profile-name').value = profileName;
+            getEl('modal-participant-area').value = profiles[profileName].join('\n');
+            getEl('modal-delete-profile').style.display = 'inline-block';
+        } else {
+            getEl('modal-profile-select').value = '';
+            getEl('modal-profile-name').value = '';
+            getEl('modal-participant-area').value = '';
+            getEl('modal-delete-profile').style.display = 'none';
+        }
+        modal.style.display = 'flex';
+        setTimeout(function() {
+            var input = getEl('modal-profile-name');
+            if (input) input.focus();
+        }, 100);
+    } else {
+        modal.style.display = 'none';
+    }
+}
+
+function saveProfile() {
+    var nameInput = getEl('modal-profile-name');
+    var areaInput = getEl('modal-participant-area');
+    if (!nameInput || !areaInput) return;
+
+    var name = nameInput.value.trim();
+    var rawNames = areaInput.value.trim();
+    
+    if (!name) return alert('Please enter a profile name.');
+    
+    var names = rawNames.split('\n')
+        .map(function(n) { return n.trim(); })
+        .filter(function(n) { return n.length > 0; })
+        .slice(0, 20);
         
-        if (!name) return alert('Please enter a profile name.');
-        
-        const names = rawNames.split('\n')
-            .map(n => n.trim())
-            .filter(n => n.length > 0)
-            .slice(0, 20);
-            
-        if (names.length === 0) return alert('Please enter at least one participant.');
-        
-        profiles[name] = names;
-        participants = [...names];
-        
-        log(`Profile "${name}" saved with ${names.length} participants`);
+    if (names.length === 0) return alert('Please enter at least one participant.');
+    
+    profiles[name] = names;
+    participants = JSON.parse(JSON.stringify(names));
+    
+    log("Profile '" + name + "' saved.");
+    saveAll();
+    updateProfileDropdowns();
+    var mainSelect = getEl('profile-select');
+    if (mainSelect) mainSelect.value = name;
+    updateParticipantList();
+    openModal(false);
+}
+
+function deleteProfile(name) {
+    if (!name || !profiles[name]) return;
+    if (confirm("Delete profile '" + name + "'?")) {
+        delete profiles[name];
+        var mainSelect = getEl('profile-select');
+        if (mainSelect && mainSelect.value === name) {
+            mainSelect.value = '';
+            participants = [];
+        }
         saveAll();
         updateProfileDropdowns();
-        elements.profileSelect.value = name;
         updateParticipantList();
         openModal(false);
+        log("Profile '" + name + "' deleted.");
     }
+}
 
-    function deleteProfile(name) {
-        if (!name || !profiles[name]) return;
-        if (confirm(`Delete profile "${name}"?`)) {
-            delete profiles[name];
-            if (elements.profileSelect.value === name) {
-                elements.profileSelect.value = '';
-                participants = [];
-            }
-            saveAll();
-            updateProfileDropdowns();
-            updateParticipantList();
-            openModal(false);
-        }
-    }
-
-    // --- Event Listeners ---
-    elements.profileSelect.addEventListener('change', () => {
-        const val = elements.profileSelect.value;
-        if (val && profiles[val]) {
-            participants = [...profiles[val]];
-            updateParticipantList();
-            saveAll();
-        }
-    });
-
-    elements.createBtn.addEventListener('click', () => {
-        log("Create button clicked");
-        openModal(true);
-    });
-    elements.modifyBtn.addEventListener('click', () => {
-        log("Modify button clicked");
-        const val = elements.profileSelect.value;
-        if (!val) return alert('Select a profile to modify.');
-        openModal(true, val);
-    });
-    elements.deleteBtn.addEventListener('click', () => {
-        log("Delete button clicked");
-        const val = elements.profileSelect.value;
-        if (!val) return alert('Select a profile to delete.');
-        deleteProfile(val);
-    });
-
-    elements.modalProfileSelect.addEventListener('change', () => {
-        const val = elements.modalProfileSelect.value;
-        if (val && profiles[val]) {
-            elements.modalNameInput.value = val;
-            elements.modalTextArea.value = profiles[val].join('\n');
-            elements.modalDeleteBtn.style.display = 'inline-block';
-        } else {
-            elements.modalNameInput.value = '';
-            elements.modalTextArea.value = '';
-            elements.modalDeleteBtn.style.display = 'none';
-        }
-    });
-
-    elements.modalSaveBtn.addEventListener('click', () => {
-        log("Modal Save button clicked");
-        saveProfile();
-    });
-    elements.modalDeleteBtn.addEventListener('click', () => {
-        log("Modal Delete button clicked");
-        deleteProfile(elements.modalProfileSelect.value);
-    });
-    elements.modalCloseBtn.addEventListener('click', () => {
-        log("Modal Close button clicked");
-        openModal(false);
-    });
-
-    // --- Theme Data ---
-    const themes = {
-        celebrity_ducks: [
+// --- Theme Data ---
+var themes = {
+    celebrity_ducks: [
             'celebrity_ducks/001-donald-trump.png', 'celebrity_ducks/002-george-clooney.png', 'celebrity_ducks/003-king-charles-iii.png', 'celebrity_ducks/004-barack-obama.png', 'celebrity_ducks/005-dolly-parton.png', 'celebrity_ducks/006-oprah-winfrey.png', 'celebrity_ducks/007-elton-john.png', 'celebrity_ducks/008-taylor-swift.png', 'celebrity_ducks/009-beyonce.png', 'celebrity_ducks/010-snoop-dogg.png', 'celebrity_ducks/011-dwayne-johnson.png', 'celebrity_ducks/012-gordon-ramsay.png', 'celebrity_ducks/013-david-beckham.png', 'celebrity_ducks/014-serena-williams.png', 'celebrity_ducks/015-keanu-reeves.png', 'celebrity_ducks/016-adele.png', 'celebrity_ducks/017-rihanna.png', 'celebrity_ducks/018-lady-gaga.png', 'celebrity_ducks/019-ed-sheeran.png', 'celebrity_ducks/020-billie-eilish.png', 'celebrity_ducks/021-freddie-mercury.png', 'celebrity_ducks/022-elvis-presley.png', 'celebrity_ducks/023-prince.png', 'celebrity_ducks/024-david-bowie.png', 'celebrity_ducks/025-michael-jackson.png', 'celebrity_ducks/026-charlie-chaplin.png', 'celebrity_ducks/027-marilyn-monroe.png', 'celebrity_ducks/028-audrey-hepburn.png', 'celebrity_ducks/029-lucille-ball.png', 'celebrity_ducks/030-buster-keaton.png', 'celebrity_ducks/031-bruce-lee.png', 'celebrity_ducks/032-james-dean.png', 'celebrity_ducks/033-marlon-brando.png', 'celebrity_ducks/034-elizabeth-taylor.png', 'celebrity_ducks/035-judy-garland.png', 'celebrity_ducks/036-cary-grant.png', 'celebrity_ducks/037-katharine-hepburn.png', 'celebrity_ducks/038-gene-kelly.png', 'celebrity_ducks/039-fred-astaire.png', 'celebrity_ducks/040-ginger-rogers.png', 'celebrity_ducks/041-robin-williams.png', 'celebrity_ducks/042-betty-white.png', 'celebrity_ducks/043-sean-connery.png', 'celebrity_ducks/044-carrie-fisher.png', 'celebrity_ducks/045-christopher-lee.png', 'celebrity_ducks/046-alan-rickman.png', 'celebrity_ducks/047-maggie-smith.png', 'celebrity_ducks/048-james-earl-jones.png', 'celebrity_ducks/049-angela-lansbury.png', 'celebrity_ducks/050-ian-mckellen.png', 'celebrity_ducks/051-lionel-messi.png', 'celebrity_ducks/052-cristiano-ronaldo.png', 'celebrity_ducks/053-usain-bolt.png', 'celebrity_ducks/054-simone-biles.png', 'celebrity_ducks/055-lewis-hamilton.png', 'celebrity_ducks/056-shaquille-o-neal.png', 'celebrity_ducks/057-michael-jordan.png', 'celebrity_ducks/058-lebron-james.png', 'celebrity_ducks/059-tiger-woods.png', 'celebrity_ducks/060-roger-federer.png', 'celebrity_ducks/061-rafael-nadal.png', 'celebrity_ducks/062-andy-murray.png', 'celebrity_ducks/063-mo-farah.png', 'celebrity_ducks/064-jessica-ennis-hill.png', 'celebrity_ducks/065-naomi-osaka.png', 'celebrity_ducks/066-stephen-curry.png', 'celebrity_ducks/067-mike-tyson.png', 'celebrity_ducks/068-muhammad-ali.png', 'celebrity_ducks/069-ronda-rousey.png', 'celebrity_ducks/070-lando-norris.png', 'celebrity_ducks/071-greta-thunberg.png', 'celebrity_ducks/072-stephen-hawking.png', 'celebrity_ducks/073-albert-einstein.png', 'celebrity_ducks/074-david-attenborough.png', 'celebrity_ducks/075-steve-irwin.png', 'celebrity_ducks/076-shakira.png', 'celebrity_ducks/077-jennifer-lopez.png', 'celebrity_ducks/078-bruno-mars.png', 'celebrity_ducks/079-harry-styles.png', 'celebrity_ducks/080-dua-lipa.png', 'celebrity_ducks/081-paul-mccartney.png', 'celebrity_ducks/082-ringo-starr.png', 'celebrity_ducks/083-mick-jagger.png', 'celebrity_ducks/084-stevie-wonder.png', 'celebrity_ducks/085-tina-turner.png', 'celebrity_ducks/086-whitney-houston.png', 'celebrity_ducks/087-mariah-carey.png', 'celebrity_ducks/088-cher.png', 'celebrity_ducks/089-celine-dion.png', 'celebrity_ducks/090-madonna.png', 'celebrity_ducks/091-prince-william.png', 'celebrity_ducks/092-catherine-princess-of-wales.png', 'celebrity_ducks/093-queen-elizabeth-ii.png', 'celebrity_ducks/094-rowan-atkinson.png', 'celebrity_ducks/095-ricky-gervais.png', 'celebrity_ducks/096-stephen-fry.png', 'celebrity_ducks/097-judi-dench.png', 'celebrity_ducks/098-daniel-craig.png', 'celebrity_ducks/099-idris-elba.png', 'celebrity_ducks/100-benedict-cumberbatch.png'
         ],
         celebrity_santas: [
@@ -258,174 +220,173 @@ document.addEventListener('DOMContentLoaded', () => {
         ]
     };
 
-    // --- Race Logic ---
-    let raceInterval = null;
-    let timerInterval = null;
-    let remainingTime = 0;
-    let finishedParticipants = [];
+// --- Race Logic ---
+function shuffle(array) {
+    var currentIndex = array.length;
+    while (currentIndex != 0) {
+        var randomIndex = Math.floor(Math.random() * currentIndex);
+        currentIndex--;
+        var temp = array[currentIndex];
+        array[currentIndex] = array[randomIndex];
+        array[randomIndex] = temp;
+    }
+    return array;
+}
 
-    function shuffle(array) {
-        let currentIndex = array.length;
-        while (currentIndex != 0) {
-            let randomIndex = Math.floor(Math.random() * currentIndex);
-            currentIndex--;
-            [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
-        }
-        return array;
+function startRace() {
+    if (participants.length === 0) {
+        alert('Add some participants first!');
+        return;
     }
 
-    function startRace() {
-        if (participants.length === 0) {
-            alert('Add some participants first!');
-            return;
+    getEl('setup-section').classList.add('hidden');
+    getEl('race-section').classList.remove('hidden');
+    getEl('leaderboard-section').classList.add('hidden');
+
+    var selectedTheme = getEl('theme-select').value;
+    getEl('race-track').className = 'theme-' + selectedTheme;
+
+    var duration = parseInt(getEl('duration').value) || 10;
+    remainingTime = duration;
+    updateTimerDisplay();
+
+    finishedParticipants = [];
+    var container = getEl('participants-container');
+    container.innerHTML = '';
+
+    var availableAvatars = shuffle(JSON.parse(JSON.stringify(themes[selectedTheme])));
+
+    participants.forEach(function(name, index) {
+        var lane = document.createElement('div');
+        lane.className = 'participant-lane';
+        
+        var avatar = document.createElement('div');
+        avatar.className = 'avatar';
+        var avatarContent = availableAvatars[index % availableAvatars.length];
+        avatar.dataset.avatarContent = avatarContent; 
+
+        if (avatarContent.indexOf('.png') !== -1) {
+            avatar.style.backgroundImage = "url('" + avatarContent + "')";
+            avatar.style.borderRadius = '50%';
+            avatar.style.backgroundSize = 'cover';
+        } else {
+            avatar.textContent = avatarContent;
         }
+        
+        avatar.style.left = 'calc(0% - 24px)';
+        
+        var label = document.createElement('div');
+        label.className = 'avatar-label';
+        label.textContent = name;
+        
+        avatar.appendChild(label);
+        lane.appendChild(avatar);
+        container.appendChild(lane);
 
-        elements.setupSection.classList.add('hidden');
-        elements.raceSection.classList.remove('hidden');
-        elements.leaderboardSection.classList.add('hidden');
+        avatar.dataset.progress = 0;
+        avatar.dataset.name = name;
+        avatar.dataset.finished = 'false';
+    });
 
-        const selectedTheme = elements.themeSelect.value;
-        document.getElementById('race-track').className = `theme-${selectedTheme}`;
-
-        const duration = parseInt(elements.durationInput.value) || 10;
-        remainingTime = duration;
+    timerInterval = setInterval(function() {
+        remainingTime--;
         updateTimerDisplay();
+        if (remainingTime <= 0) stopRace();
+    }, 1000);
 
-        finishedParticipants = [];
-        elements.participantsContainer.innerHTML = '';
+    raceInterval = setInterval(function() {
+        var avatars = document.querySelectorAll('.avatar');
+        var allFinished = true;
 
-        const availableAvatars = shuffle([...themes[selectedTheme]]);
-
-        participants.forEach((name, index) => {
-            const lane = document.createElement('div');
-            lane.className = 'participant-lane';
+        avatars.forEach(function(avatar) {
+            if (avatar.dataset.finished === 'true') return;
+            allFinished = false;
+            var progress = parseFloat(avatar.dataset.progress);
+            var baseStep = 10 / duration;
+            progress += (Math.random() * baseStep) + (Math.random() * baseStep);
             
-            const avatar = document.createElement('div');
-            avatar.className = 'avatar';
-            const avatarContent = availableAvatars[index % availableAvatars.length];
-            avatar.dataset.avatarContent = avatarContent; 
-
-            if (avatarContent.endsWith('.png')) {
-                avatar.style.backgroundImage = `url('${avatarContent}')`;
-                avatar.style.borderRadius = '50%';
-                avatar.style.backgroundSize = 'cover';
-            } else {
-                avatar.textContent = avatarContent;
+            if (progress >= 100) {
+                progress = 100;
+                avatar.dataset.finished = 'true';
+                finishedParticipants.push({
+                    name: avatar.dataset.name,
+                    avatarContent: avatar.dataset.avatarContent
+                });
             }
-            
-            avatar.style.left = 'calc(0% - 24px)';
-            
-            const label = document.createElement('div');
-            label.className = 'avatar-label';
-            label.textContent = name;
-            
-            avatar.appendChild(label);
-            lane.appendChild(avatar);
-            elements.participantsContainer.appendChild(lane);
-
-            avatar.dataset.progress = 0;
-            avatar.dataset.name = name;
-            avatar.dataset.finished = 'false';
+            avatar.dataset.progress = progress;
+            avatar.style.left = 'calc(' + progress + '% - 24px)';
         });
 
-        timerInterval = setInterval(() => {
-            remainingTime--;
-            updateTimerDisplay();
-            if (remainingTime <= 0) stopRace();
-        }, 1000);
+        if (allFinished) stopRace();
+    }, 100);
+}
 
-        raceInterval = setInterval(() => {
-            const avatars = document.querySelectorAll('.avatar');
-            let allFinished = true;
+function updateTimerDisplay() {
+    var mins = Math.floor(remainingTime / 60).toString();
+    if (mins.length < 2) mins = '0' + mins;
+    var secs = (remainingTime % 60).toString();
+    if (secs.length < 2) secs = '0' + secs;
+    getEl('timer-display').textContent = mins + ':' + secs;
+}
 
-            avatars.forEach(avatar => {
-                if (avatar.dataset.finished === 'true') return;
-                allFinished = false;
-                let progress = parseFloat(avatar.dataset.progress);
-                const baseStep = 10 / duration;
-                progress += (Math.random() * baseStep) + (Math.random() * baseStep);
-                
-                if (progress >= 100) {
-                    progress = 100;
-                    avatar.dataset.finished = 'true';
-                    finishedParticipants.push({
-                        name: avatar.dataset.name,
-                        avatarContent: avatar.dataset.avatarContent
-                    });
-                }
-                avatar.dataset.progress = progress;
-                avatar.style.left = `calc(${progress}% - 24px)`;
-            });
-
-            if (allFinished) stopRace();
-        }, 100);
-    }
-
-    function updateTimerDisplay() {
-        const mins = Math.floor(remainingTime / 60).toString().padStart(2, '0');
-        const secs = (remainingTime % 60).toString().padStart(2, '0');
-        elements.timerDisplay.textContent = `${mins}:${secs}`;
-    }
-
-    function stopRace() {
-        clearInterval(timerInterval);
-        clearInterval(raceInterval);
-        
-        const avatars = Array.from(document.querySelectorAll('.avatar'));
-        const unfinished = avatars
-            .filter(a => a.dataset.finished === 'false')
-            .sort((a, b) => b.dataset.progress - a.dataset.progress);
-        
-        unfinished.forEach(a => {
-            finishedParticipants.push({
-                name: a.dataset.name,
-                avatarContent: a.dataset.avatarContent
-            });
+function stopRace() {
+    clearInterval(timerInterval);
+    clearInterval(raceInterval);
+    
+    var avatars = Array.prototype.slice.call(document.querySelectorAll('.avatar'));
+    var unfinished = avatars
+        .filter(function(a) { return a.dataset.finished === 'false'; })
+        .sort(function(a, b) { return parseFloat(b.dataset.progress) - parseFloat(a.dataset.progress); });
+    
+    unfinished.forEach(function(a) {
+        finishedParticipants.push({
+            name: a.dataset.name,
+            avatarContent: a.dataset.avatarContent
         });
-        showLeaderboard();
+    });
+    showLeaderboard();
+}
+
+function showLeaderboard() {
+    getEl('race-section').classList.add('hidden');
+    getEl('leaderboard-section').classList.remove('hidden');
+    var listEl = getEl('leaderboard-list');
+    listEl.innerHTML = '';
+    finishedParticipants.forEach(function(p, i) {
+        var li = document.createElement('li');
+        li.className = 'leaderboard-item';
+        if (i === 0) li.classList.add('gold');
+        else if (i === 1) li.classList.add('silver');
+        else if (i === 2) li.classList.add('bronze');
+
+        var isPng = p.avatarContent.indexOf('.png') !== -1;
+        var thumbStyle = isPng ? "background-image:url('" + p.avatarContent + "');border-radius:50%;background-size:cover;" : "";
+        var filename = isPng ? p.avatarContent.split('/').pop().replace(/\.[^/.]+$/, "").replace(/^\d+-/, "") : "";
+
+        li.innerHTML = '<span class="rank">' + (i + 1) + '.</span>' +
+            '<div class="avatar-thumb" style="' + thumbStyle + '" title="' + filename + '">' +
+            (isPng ? '' : p.avatarContent) +
+            '</div>' +
+            '<span class="name">' + p.name + '</span>';
+        listEl.appendChild(li);
+    });
+}
+
+function resetRace() {
+    getEl('leaderboard-section').classList.add('hidden');
+    getEl('setup-section').classList.remove('hidden');
+}
+
+// --- Initialization ---
+window.onload = function() {
+    log("Initializing Duck Race App (v1800)...");
+    try {
+        profiles = JSON.parse(localStorage.getItem('duckRaceProfiles')) || {};
+        participants = JSON.parse(localStorage.getItem('duckRaceParticipants')) || [];
+    } catch (e) {
+        log("Storage Load Error: " + e.message);
     }
-
-    function showLeaderboard() {
-        elements.raceSection.classList.add('hidden');
-        elements.leaderboardSection.classList.remove('hidden');
-        elements.leaderboardList.innerHTML = '';
-        finishedParticipants.forEach((p, i) => {
-            const li = document.createElement('li');
-            li.className = 'leaderboard-item';
-            if (i === 0) li.classList.add('gold');
-            else if (i === 1) li.classList.add('silver');
-            else if (i === 2) li.classList.add('bronze');
-
-            const filename = p.avatarContent.endsWith('.png') ? 
-                p.avatarContent.split('/').pop().replace(/\.[^/.]+$/, "").replace(/^\d+-/, "") : "";
-
-            li.innerHTML = `
-                <span class="rank">${i + 1}.</span>
-                <div class="avatar-thumb" style="${p.avatarContent.endsWith('.png') ? `background-image:url('${p.avatarContent}');border-radius:50%;background-size:cover;` : ''}" title="${filename}">
-                    ${p.avatarContent.endsWith('.png') ? '' : p.avatarContent}
-                </div>
-                <span class="name">${p.name}</span>
-            `;
-            elements.leaderboardList.appendChild(li);
-        });
-    }
-
-    elements.startRaceBtn.addEventListener('click', () => {
-        log("Start Race button clicked");
-        startRace();
-    });
-    elements.stopRaceBtn.addEventListener('click', () => {
-        log("Stop Race button clicked");
-        stopRace();
-    });
-    elements.resetRaceBtn.addEventListener('click', () => {
-        log("New Race button clicked");
-        elements.leaderboardSection.classList.add('hidden');
-        elements.setupSection.classList.remove('hidden');
-    });
-
-    // --- Final Initialization ---
     updateParticipantList();
     updateProfileDropdowns();
-    log("App ready. Version 2026-12-06-1700");
-});
+    log("App ready.");
+};
