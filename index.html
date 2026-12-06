@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Duck Race Timer</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2026-12-06-profiles-1">
 </head>
 <body>
     <div id="app">
         <header>
             <h1>Duck Race Timer</h1>
             <p><a href="https://github.com/TimGJ/DuckRace.git" target="_blank">Source Code</a></p>
-            <p id="version-info" style="font-size: 0.7em; color: #aaa;">Version: 2026-12-06-1800</p>
+            <p id="version-info" style="font-size: 0.7em; color: #aaa;">Version: 2026-12-06-profiles-1</p>
         </header>
 
         <main>
@@ -21,17 +21,18 @@
                 
                 <div class="profile-management">
                     <div class="input-group profile-controls">
-                        <select id="profile-select" onchange="onProfileChange()">
+                        <select id="profile-select" aria-label="Participant profile">
                             <option value="">-- Select Profile --</option>
                         </select>
                         <div class="profile-buttons">
-                            <button id="create-profile-btn" class="primary-btn" onclick="openModal(true)">Create</button>
-                            <button id="modify-profile-btn" class="secondary-btn" onclick="onModifyClick()">Modify</button>
-                            <button id="delete-profile-btn" class="danger-btn" onclick="onDeleteClick()">Delete</button>
+                            <button id="create-profile-btn" class="primary-btn" type="button">Create</button>
+                            <button id="modify-profile-btn" class="secondary-btn" type="button" disabled>Modify</button>
+                            <button id="delete-profile-btn" class="danger-btn" type="button" disabled>Delete</button>
                         </div>
                     </div>
                 </div>
 
+                <p id="profile-status" role="status" hidden></p>
                 <ul id="participant-list"></ul>
                 
                 <div class="theme-selection">
@@ -75,33 +76,27 @@
             <div id="debug-log" style="text-align: left; font-family: monospace; font-size: 0.8em; max-height: 150px; overflow-y: auto; background: #f9f9f9; padding: 10px; border: 1px solid #ddd;">
                 <div>-- Debug Log --</div>
             </div>
-            <button onclick="localStorage.clear(); location.reload();" class="danger-btn" style="margin-top: 10px; font-size: 0.8em;">Reset App State (Clear LocalStorage)</button>
+            <button id="reset-app-state" type="button" class="danger-btn" style="margin-top: 10px; font-size: 0.8em;">Reset App State</button>
         </footer>
     </div>
 
-    <!-- Profile Manager Modal -->
-    <div id="profile-modal" class="modal" style="display: none;">
-        <div class="modal-backdrop" onclick="openModal(false)"></div>
-        <div class="modal-content">
-            <h3>Manage Profiles</h3>
+    <dialog id="profile-modal" aria-labelledby="profile-modal-title">
+        <form id="profile-form">
+            <h3 id="profile-modal-title">Create Profile</h3>
             <div class="input-group">
-                <select id="modal-profile-select" onchange="onModalProfileChange()">
-                    <option value="">-- Create New Profile --</option>
-                </select>
+                <label for="modal-profile-name">Profile name</label>
+                <input type="text" id="modal-profile-name" required autofocus>
             </div>
-            <div class="input-group">
-                <input type="text" id="modal-profile-name" placeholder="Profile name">
-            </div>
-            <p>Participants (one per line):</p>
-            <textarea id="modal-participant-area" rows="10" placeholder="Name 1&#10;Name 2&#10;..."></textarea>
+            <label for="modal-participant-area">Participants (one per line, up to 20)</label>
+            <textarea id="modal-participant-area" rows="8" placeholder="Name 1&#10;Name 2" required></textarea>
+            <p id="profile-form-error" role="alert" hidden></p>
             <div class="modal-actions">
-                <button id="modal-save-profile" class="primary-btn" onclick="saveProfile()">Save Profile</button>
-                <button id="modal-delete-profile" class="danger-btn" style="display: none;" onclick="onModalDeleteClick()">Delete Profile</button>
-                <button id="modal-close" class="secondary-btn" onclick="openModal(false)">Close</button>
+                <button id="modal-save-profile" type="submit" class="primary-btn">Save Profile</button>
+                <button id="modal-close" type="button" class="secondary-btn">Close</button>
             </div>
-        </div>
-    </div>
+        </form>
+    </dialog>
 
-    <script src="script.js"></script>
+    <script src="script.js?v=2026-12-06-profiles-1" defer></script>
 </body>
 </html>

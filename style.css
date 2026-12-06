@@ -268,44 +268,42 @@ button:active {
     margin: 20px auto;
 }
 
-/* Modal styles */
-.modal {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    display: none;
-    justify-content: center;
-    align-items: center;
-    z-index: 2147483647;
-}
-
-.modal-backdrop {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0,0,0,0.8);
-}
-
-.modal-content {
-    background: white;
-    padding: 20px;
+#profile-modal {
+    width: min(400px, calc(100% - 32px));
+    max-height: calc(100% - 32px);
+    box-sizing: border-box;
+    overflow: auto;
+    border: 0;
     border-radius: 8px;
-    width: 90vw;
-    max-width: 400px;
+    padding: 20px;
+    color: var(--secondary-color);
     box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-    position: relative;
-    z-index: 2147483647;
+}
+
+#profile-modal::backdrop {
+    background: rgba(0,0,0,0.65);
+}
+
+#profile-modal label {
+    display: block;
+    margin-bottom: 6px;
 }
 
 .modal-actions {
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
     gap: 10px;
     margin-top: 20px;
+}
+
+#profile-form-error, #profile-status {
+    color: #a21c23;
+}
+
+.profile-buttons button:disabled {
+    cursor: default;
+    opacity: 0.55;
 }
 
 .profile-management {
@@ -348,7 +346,7 @@ button:active {
     resize: vertical;
 }
 
-#modal-profile-name, #modal-profile-select {
+#modal-profile-name {
     width: 100%;
     padding: 10px;
     box-sizing: border-box;
