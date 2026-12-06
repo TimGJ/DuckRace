@@ -1,4 +1,4 @@
-console.log("Script File Parse Start (v2026-12-06-1900)...");
+console.log("Script File Parse Start (v2026-12-06-2000)...");
 
 // On-screen logger
 function screenLog(msg) {
@@ -12,7 +12,7 @@ function screenLog(msg) {
     console.log(msg);
 }
 
-screenLog("script.js parsing - v1900");
+screenLog("script.js parsing - v2000");
 
 window.showModal = function(visible) {
     screenLog("showModal: " + visible);
@@ -171,7 +171,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Diagnostic indicator
     const versionDisplay = document.getElementById('debug-version');
     if (versionDisplay) {
-        versionDisplay.textContent = "Deployment ID: 2026-12-06-1900 | JS Loaded: Yes";
+        versionDisplay.textContent = "Deployment ID: 2026-12-06-2000 | JS Loaded: Yes";
         versionDisplay.style.color = "green";
     }
 

@@ -11,10 +11,11 @@
         <header>
             <h1>Duck Race Timer</h1>
             <p><a href="https://github.com/TimGJ/DuckRace.git" target="_blank">Source Code</a></p>
-            <p id="debug-version" style="font-size: 0.7em; color: #aaa;">Deployment ID: 2026-12-06-1900</p>
-            <div style="display: flex; gap: 5px; justify-content: center; margin-bottom: 5px;">
+            <p id="debug-version" style="font-size: 0.7em; color: #aaa;">Deployment ID: 2026-12-06-2000</p>
+            <div style="display: flex; gap: 5px; justify-content: center; margin-bottom: 5px; flex-wrap: wrap;">
                 <button onclick="alert('JS showModal type: ' + (typeof window.showModal))" style="font-size: 0.6em; padding: 2px 5px;">Check JS</button>
                 <button onclick="document.getElementById('profile-modal').style.display='none'" style="font-size: 0.6em; padding: 2px 5px; background: #fee;">Hard Close Modal</button>
+                <button onclick="if(confirm('Clear all profiles and participants?')) { localStorage.clear(); location.reload(); }" style="font-size: 0.6em; padding: 2px 5px; background: #fdd; color: #900;">Reset App State</button>
             </div>
         </header>
 
@@ -80,7 +81,7 @@
     <div id="profile-modal" class="modal" style="display: none; z-index: 2147483647 !important;">
         <div class="modal-content">
             <h3>Manage Profiles</h3>
-            <p style="font-size: 0.8em; color: #888;">Deployment ID: 2026-12-06-1900</p>
+            <p style="font-size: 0.8em; color: #888;">Deployment ID: 2026-12-06-2000</p>
             <div class="input-group">
                 <select id="modal-profile-select">
                     <option value="">-- Create New Profile --</option>
