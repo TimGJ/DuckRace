@@ -10,7 +10,7 @@ It should have the following features.
 It should allow a list of up to 20 participants to be managed. 
 Participants can be selected from a list of named profiles. 
 Three buttons ("Create", "Modify", "Delete") allow for direct profile management. 
-"Create" and "Modify" open a dialog to enter or edit profile details. 
+"Create" and "Modify" open a dialog to enter or edit profile details using a direct visibility toggle for maximum reliability. 
 In the profile manager, users can type or paste a list of names (one per line). 
 The main race setup shows the current participant list, where individual names can be edited (using the ✎ icon) or removed (using the ✖ icon).
 Profiles are stored in the browser's local storage.
