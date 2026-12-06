@@ -1,5 +1,11 @@
 document.addEventListener('DOMContentLoaded', () => {
-    console.log("DOM content loaded. Starting script initialization (v2026-12-06-1430)...");
+    console.log("DOM content loaded. Starting script initialization (v2026-12-06-1440)...");
+
+    const versionDisplay = document.getElementById('debug-version');
+    if (versionDisplay) {
+        versionDisplay.textContent += " | JS Loaded: Yes";
+        versionDisplay.style.color = "green";
+    }
 
     window.onerror = function(message, source, lineno, colno, error) {
         console.error("GLOBAL ERROR CAUGHT:", message, "at", source, ":", lineno, ":", colno);
@@ -126,20 +132,21 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (createProfileBtn) {
-        createProfileBtn.addEventListener('click', () => {
-            console.log("Create profile clicked");
+        createProfileBtn.addEventListener('click', (e) => {
+            console.log("Create profile clicked", e);
             modalProfileSelect.value = '';
             modalProfileName.value = '';
             modalParticipantArea.value = '';
             modalDeleteProfileBtn.classList.add('hidden');
             profileModal.classList.remove('hidden');
+            console.log("Modal classList after removal:", profileModal.classList);
             modalProfileName.focus();
         });
     }
 
     if (modifyProfileBtn) {
-        modifyProfileBtn.addEventListener('click', () => {
-            console.log("Modify profile clicked");
+        modifyProfileBtn.addEventListener('click', (e) => {
+            console.log("Modify profile clicked", e);
             const selected = profileSelect.value;
             if (!selected) {
                 alert('Please select a profile to modify.');

@@ -11,6 +11,7 @@
         <header>
             <h1>Duck Race Timer</h1>
             <p><a href="https://github.com/TimGJ/DuckRace.git" target="_blank">Source Code</a></p>
+            <p id="debug-version" style="font-size: 0.7em; color: #aaa;">Deployment ID: 2026-12-06-1440</p>
         </header>
 
         <main>
@@ -75,7 +76,7 @@
     <div id="profile-modal" class="modal hidden">
         <div class="modal-content">
             <h3>Manage Profiles</h3>
-            <p style="font-size: 0.8em; color: #888;">Version ID: 2026-12-06-1430</p>
+            <p style="font-size: 0.8em; color: #888;">Modal Version: 2026-12-06-1440</p>
             <div class="input-group">
                 <select id="modal-profile-select">
                     <option value="">-- Create New Profile --</option>
@@ -94,6 +95,17 @@
         </div>
     </div>
 
+    <script>
+        console.log("Inline script executing. Waiting for script.js...");
+        window.onload = function() {
+            const versionDisplay = document.getElementById('debug-version');
+            if (versionDisplay && !versionDisplay.textContent.includes("JS Loaded: Yes")) {
+                console.error("script.js failed to update version display.");
+                versionDisplay.textContent += " | JS Loaded: FAILED";
+                versionDisplay.style.color = "red";
+            }
+        };
+    </script>
     <script src="script.js"></script>
 </body>
 </html>
