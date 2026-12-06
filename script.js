@@ -7,7 +7,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const resetRaceBtn = document.getElementById('reset-race');
 
     const profileSelect = document.getElementById('profile-select');
-    const openProfileManagerBtn = document.getElementById('open-profile-manager');
+    const createProfileBtn = document.getElementById('create-profile-btn');
+    const modifyProfileBtn = document.getElementById('modify-profile-btn');
+    const deleteProfileBtn = document.getElementById('delete-profile-btn');
     const profileModal = document.getElementById('profile-modal');
     const modalProfileSelect = document.getElementById('modal-profile-select');
     const modalProfileName = document.getElementById('modal-profile-name');
@@ -104,12 +106,43 @@ document.addEventListener('DOMContentLoaded', () => {
         localStorage.setItem('duckRaceProfiles', JSON.stringify(profiles));
     }
 
-    openProfileManagerBtn.onclick = () => {
+    createProfileBtn.onclick = () => {
         modalProfileSelect.value = '';
         modalProfileName.value = '';
-        modalParticipantArea.value = participants.join('\n');
+        modalParticipantArea.value = '';
         modalDeleteProfileBtn.classList.add('hidden');
         profileModal.classList.remove('hidden');
+        modalProfileName.focus();
+    };
+
+    modifyProfileBtn.onclick = () => {
+        const selected = profileSelect.value;
+        if (!selected) {
+            alert('Please select a profile to modify.');
+            return;
+        }
+        modalProfileSelect.value = selected;
+        modalProfileName.value = selected;
+        modalParticipantArea.value = profiles[selected].join('\n');
+        modalDeleteProfileBtn.classList.remove('hidden');
+        profileModal.classList.remove('hidden');
+    };
+
+    deleteProfileBtn.onclick = () => {
+        const selected = profileSelect.value;
+        if (!selected) {
+            alert('Please select a profile to delete.');
+            return;
+        }
+        if (confirm(`Are you sure you want to delete profile "${selected}"?`)) {
+            delete profiles[selected];
+            saveProfiles();
+            updateProfileSelects();
+            profileSelect.value = '';
+            participants = [];
+            saveParticipants();
+            updateParticipantList();
+        }
     };
 
     modalProfileSelect.onchange = () => {

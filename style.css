@@ -312,16 +312,25 @@ button {
     border-bottom: 2px solid #eee;
 }
 
-.profile-management .input-group {
-    justify-content: center;
+.profile-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     gap: 10px;
+}
+
+.profile-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
 }
 
 #profile-select {
     padding: 10px;
     border: 1px solid #ccc;
     border-radius: 4px;
-    flex-grow: 1;
+    width: 100%;
+    max-width: 300px;
 }
 
 #modal-participant-area {
