@@ -1,34 +1,44 @@
-console.log("Script File Parse Start (v2026-12-06-1800)...");
-alert("DEBUG: script.js is parsing - v1800");
+console.log("Script File Parse Start (v2026-12-06-1900)...");
 
-// Move all window functions to the very top to ensure they are available
+// On-screen logger
+function screenLog(msg) {
+    const log = document.getElementById('on-screen-log');
+    if (log) {
+        const div = document.createElement('div');
+        div.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+        log.appendChild(div);
+        log.scrollTop = log.scrollHeight;
+    }
+    console.log(msg);
+}
+
+screenLog("script.js parsing - v1900");
+
 window.showModal = function(visible) {
-    alert("showModal called with: " + visible);
-    console.log("window.showModal executing: " + visible);
+    screenLog("showModal: " + visible);
     const modal = document.getElementById('profile-modal');
     if (!modal) {
-        alert("CRITICAL ERROR: #profile-modal NOT FOUND");
+        screenLog("ERROR: #profile-modal missing");
         return;
     }
     if (visible) {
+        modal.style.display = 'flex';
         modal.style.setProperty('display', 'flex', 'important');
-        modal.style.zIndex = "2147483647"; // Max possible z-index
         const nameInput = document.getElementById('modal-profile-name');
         if (nameInput) setTimeout(() => nameInput.focus(), 50);
     } else {
+        modal.style.display = 'none';
         modal.style.setProperty('display', 'none', 'important');
     }
 };
 
 window.saveProfile = function() {
-    alert("saveProfile button clicked");
-    console.log("window.saveProfile executing");
+    screenLog("saveProfile started");
     const modalProfileName = document.getElementById('modal-profile-name');
     const modalParticipantArea = document.getElementById('modal-participant-area');
-    const profileSelect = document.getElementById('profile-select');
     
     if (!modalProfileName || !modalParticipantArea) {
-        alert("CRITICAL ERROR: Modal elements missing");
+        screenLog("ERROR: Modal elements missing");
         return;
     }
     
@@ -55,10 +65,11 @@ window.saveProfile = function() {
     if (window.updateProfileSelects) window.updateProfileSelects();
     
     window.participants = [...names];
+    const profileSelect = document.getElementById('profile-select');
     if (profileSelect) profileSelect.value = name;
     if (window.updateParticipantList) window.updateParticipantList();
     
-    alert("Profile saved successfully");
+    screenLog("Profile saved: " + name);
     window.showModal(false);
 };
 
@@ -160,7 +171,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Diagnostic indicator
     const versionDisplay = document.getElementById('debug-version');
     if (versionDisplay) {
-        versionDisplay.textContent = "Deployment ID: 2026-12-06-1800 | JS Loaded: Yes";
+        versionDisplay.textContent = "Deployment ID: 2026-12-06-1900 | JS Loaded: Yes";
         versionDisplay.style.color = "green";
     }
 

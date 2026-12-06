@@ -11,10 +11,10 @@
         <header>
             <h1>Duck Race Timer</h1>
             <p><a href="https://github.com/TimGJ/DuckRace.git" target="_blank">Source Code</a></p>
-            <p id="debug-version" style="font-size: 0.7em; color: #aaa;">Deployment ID: 2026-12-06-1800</p>
+            <p id="debug-version" style="font-size: 0.7em; color: #aaa;">Deployment ID: 2026-12-06-1900</p>
             <div style="display: flex; gap: 5px; justify-content: center; margin-bottom: 5px;">
-                <button onclick="alert('JS showModal exists: ' + (typeof window.showModal === 'function'))" style="font-size: 0.6em; padding: 2px 5px;">Check JS Status</button>
-                <button onclick="if(window.showModal) window.showModal(false)" style="font-size: 0.6em; padding: 2px 5px; background: #eee;">Emergency Modal Close</button>
+                <button onclick="alert('JS showModal type: ' + (typeof window.showModal))" style="font-size: 0.6em; padding: 2px 5px;">Check JS</button>
+                <button onclick="document.getElementById('profile-modal').style.display='none'" style="font-size: 0.6em; padding: 2px 5px; background: #fee;">Hard Close Modal</button>
             </div>
         </header>
 
@@ -77,10 +77,10 @@
     </div>
 
     <!-- Profile Manager Modal -->
-    <div id="profile-modal" class="modal" style="display: none;">
+    <div id="profile-modal" class="modal" style="display: none; z-index: 2147483647 !important;">
         <div class="modal-content">
             <h3>Manage Profiles</h3>
-            <p style="font-size: 0.8em; color: #888;">Deployment ID: 2026-12-06-1800</p>
+            <p style="font-size: 0.8em; color: #888;">Deployment ID: 2026-12-06-1900</p>
             <div class="input-group">
                 <select id="modal-profile-select">
                     <option value="">-- Create New Profile --</option>
@@ -92,11 +92,16 @@
             <p>Participants (one per line):</p>
             <textarea id="modal-participant-area" rows="10" placeholder="Name 1&#10;Name 2&#10;..."></textarea>
             <div class="modal-actions">
-                <button id="modal-save-profile" class="primary-btn" onclick="if(window.saveProfile) window.saveProfile()">Save Profile</button>
+                <button id="modal-save-profile" class="primary-btn" onclick="console.log('Save Clicked'); if(window.saveProfile) { window.saveProfile(); } else { alert('window.saveProfile missing'); }">Save Profile</button>
                 <button id="modal-delete-profile" class="danger-btn" style="display: none;" onclick="if(window.deleteModalProfile) window.deleteModalProfile()">Delete Profile</button>
-                <button id="modal-close" class="secondary-btn" onclick="if(window.showModal) window.showModal(false)">Close</button>
+                <button id="modal-close" class="secondary-btn" onclick="document.getElementById('profile-modal').style.display='none'">Close</button>
             </div>
         </div>
+    </div>
+
+    <!-- On-screen Debug Log -->
+    <div id="on-screen-log" style="position: fixed; bottom: 0; right: 0; width: 300px; max-height: 150px; overflow-y: auto; background: rgba(0,0,0,0.7); color: #0f0; font-family: monospace; font-size: 10px; padding: 5px; z-index: 2147483647; pointer-events: none;">
+        Log initialized...
     </div>
 
     <script>
