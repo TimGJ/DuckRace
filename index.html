@@ -11,7 +11,7 @@
         <header>
             <h1>Duck Race Timer</h1>
             <p><a href="https://github.com/TimGJ/DuckRace.git" target="_blank">Source Code</a></p>
-            <p id="debug-version" style="font-size: 0.7em; color: #aaa;">Deployment ID: 2026-12-06-1515</p>
+            <p id="debug-version" style="font-size: 0.7em; color: #aaa;">Deployment ID: 2026-12-06-1540</p>
         </header>
 
         <main>
@@ -25,8 +25,8 @@
                             <option value="">-- Select Profile --</option>
                         </select>
                         <div class="profile-buttons">
-                            <button id="create-profile-btn" class="primary-btn" onclick="document.getElementById('profile-modal').classList.remove('hidden');">Create</button>
-                            <button id="modify-profile-btn" class="secondary-btn" onclick="document.getElementById('profile-modal').classList.remove('hidden');">Modify</button>
+                            <button id="create-profile-btn" class="primary-btn">Create</button>
+                            <button id="modify-profile-btn" class="secondary-btn">Modify</button>
                             <button id="delete-profile-btn" class="danger-btn">Delete</button>
                         </div>
                     </div>
@@ -73,10 +73,10 @@
     </div>
 
     <!-- Profile Manager Modal -->
-    <div id="profile-modal" class="modal hidden">
+    <div id="profile-modal" class="modal" style="display: none;">
         <div class="modal-content">
             <h3>Manage Profiles</h3>
-            <p style="font-size: 0.8em; color: #888;">Modal Version: 2026-12-06-1500</p>
+            <p style="font-size: 0.8em; color: #888;">Deployment ID: 2026-12-06-1540</p>
             <div class="input-group">
                 <select id="modal-profile-select">
                     <option value="">-- Create New Profile --</option>
@@ -89,7 +89,7 @@
             <textarea id="modal-participant-area" rows="10" placeholder="Name 1&#10;Name 2&#10;..."></textarea>
             <div class="modal-actions">
                 <button id="modal-save-profile" class="primary-btn">Save Profile</button>
-                <button id="modal-delete-profile" class="danger-btn hidden">Delete Profile</button>
+                <button id="modal-delete-profile" class="danger-btn" style="display: none;">Delete Profile</button>
                 <button id="modal-close" class="secondary-btn">Close</button>
             </div>
         </div>
