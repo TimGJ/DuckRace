@@ -1,4 +1,4 @@
-console.log("Script File Parse Start (v2026-12-06-2000)...");
+console.log("Script File Parse Start (v2026-12-06-1635)...");
 
 // On-screen logger
 function screenLog(msg) {
@@ -12,7 +12,7 @@ function screenLog(msg) {
     console.log(msg);
 }
 
-screenLog("script.js parsing - v2000");
+screenLog("script.js parsing - v1635");
 
 window.showModal = function(visible) {
     screenLog("showModal: " + visible);
@@ -22,13 +22,19 @@ window.showModal = function(visible) {
         return;
     }
     if (visible) {
-        modal.style.display = 'flex';
-        modal.style.setProperty('display', 'flex', 'important');
+        if (typeof modal.showModal === 'function') {
+            modal.showModal();
+        } else {
+            modal.style.display = 'flex';
+        }
         const nameInput = document.getElementById('modal-profile-name');
         if (nameInput) setTimeout(() => nameInput.focus(), 50);
     } else {
-        modal.style.display = 'none';
-        modal.style.setProperty('display', 'none', 'important');
+        if (typeof modal.close === 'function') {
+            modal.close();
+        } else {
+            modal.style.display = 'none';
+        }
     }
 };
 
@@ -171,7 +177,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Diagnostic indicator
     const versionDisplay = document.getElementById('debug-version');
     if (versionDisplay) {
-        versionDisplay.textContent = "Deployment ID: 2026-12-06-2000 | JS Loaded: Yes";
+        versionDisplay.textContent = "Deployment ID: 2026-12-06-1635 | JS Loaded: Yes";
         versionDisplay.style.color = "green";
     }
 
@@ -283,6 +289,25 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
+
+    // Profile Management Button Listeners
+    const createBtn = document.getElementById('create-profile-btn');
+    if (createBtn) createBtn.onclick = () => window.showModal(true);
+
+    const modifyBtn = document.getElementById('modify-profile-btn');
+    if (modifyBtn) modifyBtn.onclick = () => window.modifyProfile();
+
+    const deleteBtn = document.getElementById('delete-profile-btn');
+    if (deleteBtn) deleteBtn.onclick = () => window.deleteProfile();
+
+    const modalSaveBtn = document.getElementById('modal-save-profile');
+    if (modalSaveBtn) modalSaveBtn.onclick = () => window.saveProfile();
+
+    const modalDeleteBtn = document.getElementById('modal-delete-profile');
+    if (modalDeleteBtn) modalDeleteBtn.onclick = () => window.deleteModalProfile();
+
+    const modalCloseBtn = document.getElementById('modal-close');
+    if (modalCloseBtn) modalCloseBtn.onclick = () => window.showModal(false);
 
     // Race Logic
     let raceInterval = null;
