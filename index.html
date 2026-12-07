@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Duck Race Timer</title>
-    <link rel="stylesheet" href="style.css?v=2026-12-06-profiles-1">
+    <link rel="stylesheet" href="style.css?v=2026-12-07-lineup-1">
 </head>
 <body>
     <div id="app">
         <header>
             <h1>Duck Race Timer</h1>
             <p><a href="https://github.com/TimGJ/DuckRace.git" target="_blank">Source Code</a></p>
-            <p id="version-info" style="font-size: 0.7em; color: #aaa;">Version: 2026-12-06-profiles-1</p>
+            <p id="version-info" style="font-size: 0.7em; color: #aaa;">Version: 2026-12-07-lineup-1</p>
         </header>
 
         <main>
@@ -45,11 +45,11 @@
 
                 <div class="timer-setup">
                     <label for="duration">Duration (seconds):</label>
-                    <input type="number" id="duration" value="10" min="5" max="300">
+                    <input type="number" id="duration" value="20" min="5" max="300">
                 </div>
 
                 <div class="input-group">
-                    <button id="start-race" class="primary-btn" onclick="startRace()">Start Race</button>
+                    <button id="line-up-race" type="button" class="primary-btn">Line Up</button>
                 </div>
             </section>
 
@@ -61,14 +61,18 @@
                     <div id="participants-container"></div>
                     <div class="finish-line"></div>
                 </div>
-                <button id="stop-race" class="secondary-btn" onclick="stopRace()">Stop Race</button>
+                <div id="lineup-controls">
+                    <button id="shuffle-race" type="button" class="secondary-btn">Shuffle</button>
+                    <button id="start-race" type="button" class="primary-btn">Start Race</button>
+                </div>
+                <button id="stop-race" type="button" class="secondary-btn hidden">Stop Race</button>
             </section>
 
             <!-- Leaderboard Section -->
             <section id="leaderboard-section" class="hidden">
                 <h2>Leaderboard</h2>
                 <ol id="leaderboard-list"></ol>
-                <button id="reset-race" class="primary-btn" onclick="resetRace()">New Race</button>
+                <button id="reset-race" type="button" class="primary-btn">New Race</button>
             </section>
         </main>
 
@@ -97,6 +101,6 @@
         </form>
     </dialog>
 
-    <script src="script.js?v=2026-12-06-profiles-1" defer></script>
+    <script src="script.js?v=2026-12-07-lineup-1" defer></script>
 </body>
 </html>
