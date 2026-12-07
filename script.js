@@ -1,6 +1,6 @@
 /**
  * Duck Race Timer - script.js
- * Version: 2026-12-06-profiles-1
+ * Version: 2026-12-07-lineup-1
  */
 
 // --- Global State ---
@@ -248,28 +248,38 @@ function shuffle(array) {
     return array;
 }
 
-function startRace() {
+function shuffleLanes(requireChange = false) {
+    const container = getEl('participants-container');
+    const currentOrder = Array.from(container.children);
+    if (currentOrder.length < 2) return;
+
+    const nextOrder = currentOrder.slice();
+    do {
+        shuffle(nextOrder);
+    } while (requireChange && nextOrder.every((lane, index) => lane === currentOrder[index]));
+    container.append(...nextOrder);
+}
+
+function lineUpRace() {
     if (participants.length === 0) {
         alert('Add some participants first!');
         return;
     }
 
-    getEl('setup-section').classList.add('hidden');
-    getEl('race-section').classList.remove('hidden');
-    getEl('leaderboard-section').classList.add('hidden');
+    const durationInput = getEl('duration');
+    if (!durationInput.reportValidity()) return;
 
     var selectedTheme = getEl('theme-select').value;
     getEl('race-track').className = 'theme-' + selectedTheme;
 
-    var duration = parseInt(getEl('duration').value) || 10;
-    remainingTime = duration;
+    remainingTime = durationInput.valueAsNumber || Number(durationInput.defaultValue);
     updateTimerDisplay();
 
     finishedParticipants = [];
     var container = getEl('participants-container');
     container.innerHTML = '';
 
-    var availableAvatars = shuffle(JSON.parse(JSON.stringify(themes[selectedTheme])));
+    var availableAvatars = shuffle(themes[selectedTheme].slice());
 
     participants.forEach(function(name, index) {
         var lane = document.createElement('div');
@@ -288,8 +298,6 @@ function startRace() {
             avatar.textContent = avatarContent;
         }
         
-        avatar.style.left = 'calc(0% - 24px)';
-        
         var label = document.createElement('div');
         label.className = 'avatar-label';
         label.textContent = name;
@@ -302,6 +310,25 @@ function startRace() {
         avatar.dataset.name = name;
         avatar.dataset.finished = 'false';
     });
+
+    shuffleLanes();
+    getEl('shuffle-race').disabled = participants.length < 2;
+    getEl('lineup-controls').classList.remove('hidden');
+    getEl('stop-race').classList.add('hidden');
+    getEl('setup-section').classList.add('hidden');
+    getEl('race-section').classList.add('lining-up');
+    getEl('race-section').classList.remove('hidden');
+    getEl('start-race').focus({ preventScroll: true });
+}
+
+function startRace() {
+    if (raceInterval !== null) return;
+
+    const duration = remainingTime;
+    getEl('race-section').classList.remove('lining-up');
+    getEl('lineup-controls').classList.add('hidden');
+    getEl('stop-race').classList.remove('hidden');
+    getEl('stop-race').focus({ preventScroll: true });
 
     timerInterval = setInterval(function() {
         remainingTime--;
@@ -329,7 +356,7 @@ function startRace() {
                 });
             }
             avatar.dataset.progress = progress;
-            avatar.style.left = 'calc(' + progress + '% - 24px)';
+            avatar.style.left = progress + '%';
         });
 
         if (allFinished) stopRace();
@@ -345,8 +372,12 @@ function updateTimerDisplay() {
 }
 
 function stopRace() {
+    if (raceInterval === null) return;
+
     clearInterval(timerInterval);
     clearInterval(raceInterval);
+    timerInterval = null;
+    raceInterval = null;
     
     var avatars = Array.prototype.slice.call(document.querySelectorAll('.avatar'));
     var unfinished = avatars
@@ -386,11 +417,13 @@ function showLeaderboard() {
         li.querySelector('.name').textContent = p.name;
         listEl.appendChild(li);
     });
+    getEl('reset-race').focus();
 }
 
 function resetRace() {
     getEl('leaderboard-section').classList.add('hidden');
     getEl('setup-section').classList.remove('hidden');
+    getEl('line-up-race').focus();
 }
 
 // --- Initialization ---
@@ -404,4 +437,9 @@ getEl('delete-profile-btn').addEventListener('click', deleteSelectedProfile);
 getEl('profile-form').addEventListener('submit', saveProfile);
 getEl('modal-close').addEventListener('click', () => getEl('profile-modal').close());
 getEl('reset-app-state').addEventListener('click', resetAppState);
-log('Duck Race ready (2026-12-06-profiles-1).');
+getEl('line-up-race').addEventListener('click', lineUpRace);
+getEl('shuffle-race').addEventListener('click', () => shuffleLanes(true));
+getEl('start-race').addEventListener('click', startRace);
+getEl('stop-race').addEventListener('click', stopRace);
+getEl('reset-race').addEventListener('click', resetRace);
+log('Duck Race ready (2026-12-07-lineup-1).');
