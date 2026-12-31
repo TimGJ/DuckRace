@@ -1,6 +1,6 @@
 /**
  * Duck Race Timer - script.js
- * Version: 2026-12-31-drama-1
+ * Version: 2026-12-31-visual-1
  */
 
 // --- Global State ---
@@ -352,6 +352,8 @@ function lineUpRace() {
         label.className = 'avatar-label';
         label.textContent = name;
 
+        avatar.style.animationDelay = ((index * 0.23) % 1.6).toFixed(2) + 's';
+
         avatar.appendChild(label);
         lane.appendChild(avatar);
         container.appendChild(lane);
@@ -561,14 +563,34 @@ function stopRace() {
     }
 }
 
+function spawnConfetti() {
+    var box = document.createElement('div');
+    box.className = 'confetti-box';
+    document.body.appendChild(box);
+    var colors = ['#ffb703', '#fb8500', '#ef476f', '#06d6a0', '#118ab2', '#8338ec'];
+    for (var i = 0; i < 90; i++) {
+        var piece = document.createElement('div');
+        piece.className = 'confetti';
+        piece.style.left = (Math.random() * 100) + '%';
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDuration = (2.4 + Math.random() * 2) + 's';
+        piece.style.animationDelay = (Math.random() * 0.7) + 's';
+        piece.style.transform = 'rotate(' + Math.floor(Math.random() * 360) + 'deg)';
+        box.appendChild(piece);
+    }
+    setTimeout(function() { box.remove(); }, 5000);
+}
+
 function showLeaderboard() {
     getEl('race-section').classList.add('hidden');
     getEl('leaderboard-section').classList.remove('hidden');
+    spawnConfetti();
     var listEl = getEl('leaderboard-list');
     listEl.innerHTML = '';
     finishedParticipants.forEach(function(p, i) {
         var li = document.createElement('li');
         li.className = 'leaderboard-item';
+        li.style.setProperty('--i', i);
         if (i === 0) li.classList.add('gold');
         else if (i === 1) li.classList.add('silver');
         else if (i === 2) li.classList.add('bronze');
@@ -595,6 +617,9 @@ function resetRace() {
 }
 
 // --- Initialization ---
+if (!new URLSearchParams(location.search).has('debug')) {
+    getEl('debug-log').classList.add('hidden');
+}
 loadProfileState();
 updateProfileDropdown();
 updateParticipantList();
@@ -610,4 +635,4 @@ getEl('shuffle-race').addEventListener('click', () => shuffleLanes(true));
 getEl('start-race').addEventListener('click', startRace);
 getEl('stop-race').addEventListener('click', stopRace);
 getEl('reset-race').addEventListener('click', resetRace);
-log('Duck Race ready (2026-12-31-drama-1).');
+log('Duck Race ready (2026-12-31-visual-1).');
