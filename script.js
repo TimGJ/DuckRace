@@ -1,6 +1,6 @@
 /**
  * Duck Race Timer - script.js
- * Version: 2026-12-07-lineup-1
+ * Version: 2026-12-31-drama-1
  */
 
 // --- Global State ---
@@ -10,8 +10,6 @@ var selectedProfile = '';
 var editingProfile = '';
 const maxParticipants = 20;
 const profileStateKey = 'duckRaceState';
-var raceInterval = null;
-var timerInterval = null;
 var remainingTime = 0;
 var finishedParticipants = [];
 
@@ -235,7 +233,54 @@ var themes = {
         ]
     };
 
-// --- Race Logic ---
+// --- Race Engine ---
+// Each duck has a hidden "form" that cycles through sprint/cruise/stall phases,
+// plus a rubber-band that keeps the pack close enough for late overtakes.
+var ducks = [];
+var raceAnimationId = null;
+var raceRunning = false;
+var countdownTimeouts = [];
+var raceClock = 0;
+var raceDuration = 20;
+var timeScale = 1;
+var lastFrameTime = 0;
+var currentLeader = null;
+var lastAnnounceAt = -Infinity;
+var photoFinishCalled = false;
+var finaleAnnounced = false;
+var crownEl = null;
+
+const PHASES = [
+    { name: 'sprint', weight: 0.22, min: 1.28, max: 1.55 },
+    { name: 'cruise', weight: 0.53, min: 0.92, max: 1.08 },
+    { name: 'stall',  weight: 0.25, min: 0.50, max: 0.72 }
+];
+
+const SPRINT_LINES = [
+    '{name} is surging!',
+    '{name} puts the paddle down!',
+    '{name} is making a move!'
+];
+
+const STALL_LINES = [
+    '{name} has hit rough water!',
+    '{name} is caught in the weeds!',
+    '{name} is drifting...'
+];
+
+function pickPhase() {
+    var r = Math.random();
+    for (var i = 0; i < PHASES.length; i++) {
+        if (r < PHASES[i].weight) return PHASES[i];
+        r -= PHASES[i].weight;
+    }
+    return PHASES[PHASES.length - 1];
+}
+
+function clamp(value, min, max) {
+    return Math.min(max, Math.max(min, value));
+}
+
 function shuffle(array) {
     var currentIndex = array.length;
     while (currentIndex != 0) {
@@ -272,10 +317,16 @@ function lineUpRace() {
     var selectedTheme = getEl('theme-select').value;
     getEl('race-track').className = 'theme-' + selectedTheme;
 
-    remainingTime = durationInput.valueAsNumber || Number(durationInput.defaultValue);
+    raceDuration = durationInput.valueAsNumber || Number(durationInput.defaultValue);
+    remainingTime = raceDuration;
     updateTimerDisplay();
 
     finishedParticipants = [];
+    ducks = [];
+    currentLeader = null;
+    crownEl = null;
+    getEl('race-banner').classList.add('hidden');
+    getEl('countdown-overlay').classList.add('hidden');
     var container = getEl('participants-container');
     container.innerHTML = '';
 
@@ -284,11 +335,10 @@ function lineUpRace() {
     participants.forEach(function(name, index) {
         var lane = document.createElement('div');
         lane.className = 'participant-lane';
-        
+
         var avatar = document.createElement('div');
         avatar.className = 'avatar';
         var avatarContent = availableAvatars[index % availableAvatars.length];
-        avatar.dataset.avatarContent = avatarContent; 
 
         if (avatarContent.indexOf('.png') !== -1) {
             avatar.style.backgroundImage = "url('" + avatarContent + "')";
@@ -297,18 +347,25 @@ function lineUpRace() {
         } else {
             avatar.textContent = avatarContent;
         }
-        
+
         var label = document.createElement('div');
         label.className = 'avatar-label';
         label.textContent = name;
-        
+
         avatar.appendChild(label);
         lane.appendChild(avatar);
         container.appendChild(lane);
 
-        avatar.dataset.progress = 0;
-        avatar.dataset.name = name;
-        avatar.dataset.finished = 'false';
+        ducks.push({
+            name: name,
+            avatarContent: avatarContent,
+            el: avatar,
+            progress: 0,
+            mult: 1,
+            targetMult: 1,
+            phaseTimeLeft: Math.random() * 1.5,
+            finished: false
+        });
     });
 
     shuffleLanes();
@@ -321,46 +378,145 @@ function lineUpRace() {
     getEl('start-race').focus({ preventScroll: true });
 }
 
-function startRace() {
-    if (raceInterval !== null) return;
+function announce(text, force) {
+    if (!force && raceClock - lastAnnounceAt < 2) return;
+    lastAnnounceAt = raceClock;
+    var banner = getEl('race-banner');
+    banner.textContent = text;
+    banner.classList.remove('hidden', 'pop');
+    void banner.offsetWidth; // restart the pop animation
+    banner.classList.add('pop');
+}
 
-    const duration = remainingTime;
+function moveCrown(duck) {
+    if (!crownEl) {
+        crownEl = document.createElement('div');
+        crownEl.className = 'leader-crown';
+        crownEl.textContent = '👑';
+    }
+    duck.el.appendChild(crownEl);
+}
+
+function startRace() {
+    if (raceRunning || countdownTimeouts.length) return;
+
     getEl('race-section').classList.remove('lining-up');
     getEl('lineup-controls').classList.add('hidden');
     getEl('stop-race').classList.remove('hidden');
     getEl('stop-race').focus({ preventScroll: true });
 
-    timerInterval = setInterval(function() {
-        remainingTime--;
-        updateTimerDisplay();
-        if (remainingTime <= 0) stopRace();
-    }, 1000);
+    var overlay = getEl('countdown-overlay');
+    overlay.classList.remove('hidden');
+    ['3', '2', '1', 'GO!'].forEach(function(step, index) {
+        countdownTimeouts.push(setTimeout(function() {
+            overlay.textContent = step;
+            overlay.classList.remove('bounce');
+            void overlay.offsetWidth;
+            overlay.classList.add('bounce');
+            if (step === 'GO!') beginRace();
+        }, index * 700));
+    });
+    countdownTimeouts.push(setTimeout(function() {
+        overlay.classList.add('hidden');
+        countdownTimeouts = [];
+    }, 4 * 700));
+}
 
-    raceInterval = setInterval(function() {
-        var avatars = document.querySelectorAll('.avatar');
-        var allFinished = true;
+function beginRace() {
+    raceRunning = true;
+    raceClock = 0;
+    timeScale = 1;
+    photoFinishCalled = false;
+    finaleAnnounced = false;
+    currentLeader = null;
+    lastAnnounceAt = -Infinity;
 
-        avatars.forEach(function(avatar) {
-            if (avatar.dataset.finished === 'true') return;
-            allFinished = false;
-            var progress = parseFloat(avatar.dataset.progress);
-            var baseStep = 10 / duration;
-            progress += (Math.random() * baseStep) + (Math.random() * baseStep);
-            
-            if (progress >= 100) {
-                progress = 100;
-                avatar.dataset.finished = 'true';
-                finishedParticipants.push({
-                    name: avatar.dataset.name,
-                    avatarContent: avatar.dataset.avatarContent
-                });
+    // Aim the average duck at ~90% of the duration so the pack
+    // usually crosses the line before the clock runs out.
+    var baseSpeed = 100 / (raceDuration * 0.9);
+    ducks.forEach(function(duck) {
+        duck.baseSpeed = baseSpeed;
+    });
+
+    getEl('race-track').classList.add('racing');
+    lastFrameTime = performance.now();
+    raceAnimationId = requestAnimationFrame(raceFrame);
+}
+
+function raceFrame(now) {
+    if (!raceRunning) return;
+
+    var dt = Math.min((now - lastFrameTime) / 1000, 0.1) * timeScale;
+    lastFrameTime = now;
+    raceClock += dt;
+
+    var unfinished = ducks.filter(function(d) { return !d.finished; });
+    var meanProgress = unfinished.reduce(function(sum, d) { return sum + d.progress; }, 0) / unfinished.length;
+    var sorted = ducks.slice().sort(function(a, b) { return b.progress - a.progress; });
+    var leaderProgress = sorted[0].progress;
+    var finale = leaderProgress > 78;
+    var anyFinished = ducks.some(function(d) { return d.finished; });
+
+    unfinished.forEach(function(duck) {
+        duck.phaseTimeLeft -= dt;
+        if (duck.phaseTimeLeft <= 0) {
+            var phase = pickPhase();
+            duck.targetMult = phase.min + Math.random() * (phase.max - phase.min);
+            duck.phaseTimeLeft = (1.2 + Math.random() * 1.8) * (finale ? 0.6 : 1);
+            if (duck.progress > 10 && duck.progress < 85 && Math.random() < 0.4) {
+                var lines = phase.name === 'sprint' ? SPRINT_LINES : phase.name === 'stall' ? STALL_LINES : null;
+                if (lines) announce(lines[Math.floor(Math.random() * lines.length)].replace('{name}', duck.name));
             }
-            avatar.dataset.progress = progress;
-            avatar.style.left = progress + '%';
-        });
+        }
+        duck.mult += (duck.targetMult - duck.mult) * Math.min(1, dt * 3);
 
-        if (allFinished) stopRace();
-    }, 100);
+        // Rubber-band toward the pack: trailers get a nudge, the leader gets drag.
+        var rubber = clamp(1 - (duck.progress - meanProgress) * (finale ? 0.022 : 0.012), 0.85, 1.18);
+        var speed = duck.baseSpeed * duck.mult * rubber * (0.9 + Math.random() * 0.2);
+        duck.progress = Math.min(100, duck.progress + speed * dt);
+        duck.el.style.left = duck.progress + '%';
+
+        if (duck.progress >= 100) {
+            duck.finished = true;
+            duck.el.classList.add('finished');
+            finishedParticipants.push({ name: duck.name, avatarContent: duck.avatarContent });
+        }
+    });
+
+    if (sorted[0] !== currentLeader && sorted[0].progress > 6) {
+        var firstLeader = currentLeader === null;
+        currentLeader = sorted[0];
+        moveCrown(currentLeader);
+        if (!firstLeader && !anyFinished) announce(currentLeader.name + ' takes the lead!');
+    }
+
+    if (!finaleAnnounced && finale) {
+        finaleAnnounced = true;
+        announce('Final stretch!', true);
+    }
+
+    if (!photoFinishCalled && !anyFinished && sorted.length > 1 &&
+        sorted[0].progress > 95 && sorted[0].progress - sorted[1].progress < 1.6) {
+        photoFinishCalled = true;
+        timeScale = 0.25;
+        announce('PHOTO FINISH!', true);
+    }
+    if (photoFinishCalled && ducks.some(function(d) { return d.finished; })) {
+        timeScale = 1;
+    }
+
+    var displayTime = Math.max(0, Math.ceil(raceDuration - raceClock));
+    if (displayTime !== remainingTime) {
+        remainingTime = displayTime;
+        updateTimerDisplay();
+    }
+
+    if (ducks.every(function(d) { return d.finished; }) || raceClock >= raceDuration) {
+        finishRace(1100);
+        return;
+    }
+
+    raceAnimationId = requestAnimationFrame(raceFrame);
 }
 
 function updateTimerDisplay() {
@@ -371,26 +527,38 @@ function updateTimerDisplay() {
     getEl('timer-display').textContent = mins + ':' + secs;
 }
 
-function stopRace() {
-    if (raceInterval === null) return;
-
-    clearInterval(timerInterval);
-    clearInterval(raceInterval);
-    timerInterval = null;
-    raceInterval = null;
-    
-    var avatars = Array.prototype.slice.call(document.querySelectorAll('.avatar'));
-    var unfinished = avatars
-        .filter(function(a) { return a.dataset.finished === 'false'; })
-        .sort(function(a, b) { return parseFloat(b.dataset.progress) - parseFloat(a.dataset.progress); });
-    
-    unfinished.forEach(function(a) {
-        finishedParticipants.push({
-            name: a.dataset.name,
-            avatarContent: a.dataset.avatarContent
+function rankRemaining() {
+    ducks.filter(function(d) { return !d.finished; })
+        .sort(function(a, b) { return b.progress - a.progress; })
+        .forEach(function(d) {
+            d.finished = true;
+            finishedParticipants.push({ name: d.name, avatarContent: d.avatarContent });
         });
-    });
-    showLeaderboard();
+}
+
+function finishRace(delay) {
+    if (!raceRunning) return;
+    raceRunning = false;
+    cancelAnimationFrame(raceAnimationId);
+    raceAnimationId = null;
+    getEl('race-track').classList.remove('racing');
+    rankRemaining();
+    setTimeout(showLeaderboard, delay);
+}
+
+function stopRace() {
+    if (countdownTimeouts.length) {
+        countdownTimeouts.forEach(clearTimeout);
+        countdownTimeouts = [];
+        getEl('countdown-overlay').classList.add('hidden');
+    }
+    if (raceRunning) {
+        finishRace(250);
+    } else if (ducks.some(function(d) { return !d.finished; })) {
+        // Stopped during the countdown, before the race began.
+        rankRemaining();
+        showLeaderboard();
+    }
 }
 
 function showLeaderboard() {
@@ -442,4 +610,4 @@ getEl('shuffle-race').addEventListener('click', () => shuffleLanes(true));
 getEl('start-race').addEventListener('click', startRace);
 getEl('stop-race').addEventListener('click', stopRace);
 getEl('reset-race').addEventListener('click', resetRace);
-log('Duck Race ready (2026-12-07-lineup-1).');
+log('Duck Race ready (2026-12-31-drama-1).');
