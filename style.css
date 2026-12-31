@@ -1,30 +1,72 @@
+/* Duck Race Timer - style.css
+   Version: 2026-12-31-visual-1 */
+
 :root {
-    --primary-color: #ffcc00;
-    --secondary-color: #333;
-    --bg-color: #f0f0f0;
-    --track-color: #ddd;
-    --finish-line-color: #f00;
-    --start-line-color: #0f0;
+    --ink: #1d3557;
+    --ink-soft: #40608a;
+    --sun: #ffb703;
+    --sun-deep: #e09a00;
+    --accent: #fb8500;
+    --coral: #ef476f;
+    --water-light: #6fc3ec;
+    --water-deep: #2e8fc4;
+    --card: #ffffff;
+    --line: #dbe7f1;
+}
+
+* {
+    box-sizing: border-box;
 }
 
 body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: var(--bg-color);
+    font-family: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: linear-gradient(180deg, #8ed0f5 0%, #c9ebfd 55%, #eaf8ff 100%) fixed;
+    color: var(--ink);
     margin: 0;
     display: flex;
     justify-content: center;
-    align-items: center;
+    align-items: flex-start;
     min-height: 100vh;
+    padding: 24px 0 40px;
 }
 
 #app {
-    background: white;
-    padding: 20px;
-    border-radius: 12px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-    width: 90%;
-    max-width: 800px;
+    background: var(--card);
+    padding: 28px 28px 20px;
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow: 0 24px 60px rgba(29, 53, 87, 0.22);
+    width: 92%;
+    max-width: 860px;
     text-align: center;
+}
+
+header h1 {
+    margin: 0 0 4px;
+    font-size: 2.4em;
+    letter-spacing: 0.5px;
+}
+
+header p {
+    margin: 2px 0;
+    font-size: 0.85em;
+}
+
+header a {
+    color: var(--ink-soft);
+}
+
+#version-info {
+    color: #9ab0c7;
+    font-size: 0.72em;
+}
+
+h2, h3 {
+    color: var(--ink);
+}
+
+h2 {
+    margin-top: 10px;
 }
 
 .hidden {
@@ -35,61 +77,92 @@ body {
     margin-bottom: 20px;
 }
 
-#participant-name {
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    width: 200px;
-}
-
+/* --- Buttons --- */
 button {
-    padding: 10px 20px;
+    font-family: inherit;
+    font-size: 0.95em;
+    padding: 10px 22px;
     cursor: pointer;
     border: none;
-    border-radius: 4px;
-    font-weight: bold;
-    transition: filter 0.2s;
+    border-radius: 999px;
+    font-weight: 700;
+    color: var(--ink);
+    transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
 }
 
 button:hover {
-    filter: brightness(90%);
+    transform: translateY(-1px);
+    filter: brightness(103%);
 }
 
 button:active {
-    filter: brightness(80%);
+    transform: translateY(1px);
+    filter: brightness(95%);
 }
 
 .primary-btn {
-    background-color: var(--primary-color);
-    color: var(--secondary-color);
+    background: linear-gradient(180deg, #ffd24d, var(--sun));
+    color: #4a3200;
+    box-shadow: 0 4px 0 var(--sun-deep), 0 8px 16px rgba(224, 154, 0, 0.3);
+}
+
+.primary-btn:active {
+    box-shadow: 0 2px 0 var(--sun-deep);
 }
 
 .danger-btn {
-    background-color: #ff4444;
+    background: linear-gradient(180deg, #ff6b8d, var(--coral));
     color: white;
+    box-shadow: 0 4px 0 #c2284f, 0 8px 16px rgba(239, 71, 111, 0.3);
+}
+
+.danger-btn:active {
+    box-shadow: 0 2px 0 #c2284f;
 }
 
 .secondary-btn {
-    background-color: #ccc;
-    color: #333;
+    background: #fff;
+    color: var(--ink);
+    border: 2px solid var(--line);
+    box-shadow: 0 4px 0 var(--line);
 }
 
+.secondary-btn:active {
+    box-shadow: 0 2px 0 var(--line);
+}
+
+button:disabled {
+    cursor: default;
+    opacity: 0.55;
+    transform: none;
+}
+
+/* --- Setup --- */
 #participant-list {
     list-style: none;
-    padding: 0;
+    padding: 6px;
     text-align: left;
-    max-height: 200px;
+    max-height: 220px;
     overflow-y: auto;
-    border: 1px solid #eee;
+    border: 2px solid var(--line);
+    border-radius: 14px;
     margin-bottom: 20px;
+}
+
+#participant-list:empty {
+    display: none;
 }
 
 #participant-list li {
     padding: 8px 12px;
-    border-bottom: 1px solid #eee;
+    border-radius: 10px;
     display: flex;
     justify-content: space-between;
     align-items: center;
+}
+
+#participant-list li:nth-child(odd) {
+    background: #f2f8fd;
 }
 
 .participant-name-text {
@@ -97,6 +170,7 @@ button:active {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    font-weight: 600;
 }
 
 .btn-group {
@@ -106,68 +180,138 @@ button:active {
 
 .edit-btn {
     background: none;
-    color: #4CAF50;
+    color: #2a9d8f;
     padding: 0;
+    box-shadow: none;
 }
 
 .remove-btn {
     background: none;
-    color: #f44336;
+    color: var(--coral);
     padding: 0;
+    box-shadow: none;
 }
 
+.edit-btn:hover, .remove-btn:hover {
+    transform: scale(1.2);
+    box-shadow: none;
+}
+
+select, input[type="number"], input[type="text"], textarea {
+    font-family: inherit;
+    font-size: 0.95em;
+    color: var(--ink);
+    background: #fff;
+    border: 2px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 12px;
+}
+
+select:focus, input:focus, textarea:focus, button:focus-visible {
+    outline: 3px solid rgba(255, 183, 3, 0.55);
+    outline-offset: 1px;
+}
+
+.theme-selection, .timer-setup {
+    margin-bottom: 20px;
+}
+
+.timer-setup label {
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+#duration {
+    width: 90px;
+    text-align: center;
+}
+
+/* --- Race track --- */
 #race-track {
     position: relative;
-    height: 500px; /* Fixed height for the track */
-    background-color: var(--track-color);
-    border: 2px solid #333;
-    margin: 20px 0;
+    height: clamp(300px, 55vh, 540px);
+    border-radius: 18px;
+    margin: 18px 0;
     overflow: hidden;
-    padding: 0;
-    transition: background 0.3s ease;
+    background: linear-gradient(180deg, var(--water-light) 0%, var(--water-deep) 100%);
+    box-shadow: inset 0 8px 24px rgba(10, 60, 100, 0.35), inset 0 -4px 12px rgba(255, 255, 255, 0.15);
+}
+
+/* Two drifting wave layers */
+#race-track::before,
+#race-track::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='36' viewBox='0 0 120 36'%3E%3Cpath d='M0 10 Q15 2 30 10 T60 10 T90 10 T120 10' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-size: 120px 36px;
+    pointer-events: none;
+    z-index: 1;
+}
+
+#race-track::before {
+    opacity: 0.16;
+    animation: waves-drift 9s linear infinite;
+}
+
+#race-track::after {
+    opacity: 0.1;
+    background-position: 60px 18px;
+    animation: waves-drift 14s linear infinite reverse;
+}
+
+@keyframes waves-drift {
+    from { background-position-x: 0; }
+    to { background-position-x: 120px; }
 }
 
 .start-line {
     position: absolute;
-    left: 50px;
+    left: 70px;
     top: 0;
     bottom: 0;
     width: 5px;
-    background-color: var(--start-line-color);
+    background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0 14px, transparent 14px 26px);
     z-index: 10;
 }
 
 .finish-line {
     position: absolute;
-    right: 50px;
+    right: 70px;
     top: 0;
     bottom: 0;
-    width: 5px;
-    background-color: var(--finish-line-color);
+    width: 16px;
+    background: repeating-conic-gradient(var(--ink) 0% 25%, #fff 0% 50%) 0 0 / 16px 16px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.25);
     z-index: 10;
 }
 
 #participants-container {
+    position: relative;
     height: 100%;
     display: flex;
     flex-direction: column;
-    padding: 0 60px;
-    box-sizing: border-box;
+    padding: 6px 84px;
+    z-index: 5;
 }
 
 .participant-lane {
     position: relative;
     width: 100%;
-    flex: 1; /* Each lane takes equal space */
-    border-bottom: 1px dashed rgba(0,0,0,0.1);
+    flex: 1;
+    border-bottom: 2px dashed rgba(255, 255, 255, 0.22);
     display: flex;
     align-items: center;
+}
+
+.participant-lane:last-child {
+    border-bottom: none;
 }
 
 .avatar {
     position: absolute;
     width: auto;
-    height: min(48px, 100%);
+    height: min(52px, 92%);
     aspect-ratio: 1;
     line-height: 48px;
     font-size: 32px;
@@ -175,10 +319,44 @@ button:active {
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
-    transition: left 0.1s linear;
     left: 0;
     transform: translateX(-50%);
     z-index: 5;
+    box-shadow: 0 4px 10px rgba(10, 50, 90, 0.4), 0 0 0 2.5px rgba(255, 255, 255, 0.95);
+    animation: duck-bob 1.6s ease-in-out infinite alternate;
+}
+
+.racing .avatar {
+    animation-duration: 0.8s;
+}
+
+@keyframes duck-bob {
+    from { transform: translateX(-50%) translateY(-2px) rotate(-4deg); }
+    to { transform: translateX(-50%) translateY(3px) rotate(4deg); }
+}
+
+/* Wake trail while swimming */
+.racing .avatar:not(.finished)::before {
+    content: '';
+    position: absolute;
+    right: 92%;
+    top: 58%;
+    width: 38px;
+    height: 9px;
+    border-radius: 999px;
+    background: linear-gradient(270deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0));
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.avatar.finished {
+    animation: finish-pop 0.5s ease-out;
+}
+
+@keyframes finish-pop {
+    0% { transform: translateX(-50%) scale(1); }
+    50% { transform: translateX(-50%) scale(1.35) rotate(-8deg); }
+    100% { transform: translateX(-50%) scale(1); }
 }
 
 .avatar-label {
@@ -186,14 +364,15 @@ button:active {
     top: 50%;
     right: 100%;
     transform: translateY(-50%);
-    margin-right: 8px;
+    margin-right: 10px;
     font-size: 12px;
-    font-weight: bold;
-    color: #333;
+    font-weight: 700;
+    color: var(--ink);
     white-space: nowrap;
-    background: rgba(255,255,255,0.8);
-    padding: 2px 6px;
-    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.92);
+    padding: 3px 9px;
+    border-radius: 999px;
+    box-shadow: 0 2px 5px rgba(10, 50, 90, 0.25);
     pointer-events: none;
     z-index: -1;
 }
@@ -202,31 +381,120 @@ button:active {
     right: auto;
     left: 100%;
     margin-right: 0;
-    margin-left: 8px;
+    margin-left: 10px;
     max-width: min(180px, 40vw);
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+.leader-crown {
+    position: absolute;
+    bottom: 94%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 20px;
+    line-height: 1;
+    z-index: 7;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+    animation: crown-hop 0.5s ease-out;
+}
+
+@keyframes crown-hop {
+    0% { transform: translateX(-50%) translateY(-12px) scale(1.4); opacity: 0; }
+    100% { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
+}
+
+/* --- Race overlays --- */
+.race-banner {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, var(--accent), #e06f00);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    padding: 7px 18px;
+    border-radius: 999px;
+    white-space: nowrap;
+    max-width: calc(100% - 40px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    z-index: 20;
+    pointer-events: none;
+}
+
+.race-banner.pop {
+    animation: banner-pop 0.35s ease-out;
+}
+
+@keyframes banner-pop {
+    0% { transform: translateX(-50%) scale(0.6); opacity: 0; }
+    100% { transform: translateX(-50%) scale(1); opacity: 1; }
+}
+
+.countdown-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(4em, 12vw, 6.5em);
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+    background: rgba(13, 50, 80, 0.35);
+    z-index: 30;
+    pointer-events: none;
+}
+
+.countdown-overlay.bounce {
+    animation: countdown-bounce 0.6s ease-out;
+}
+
+@keyframes countdown-bounce {
+    0% { transform: scale(1.9); opacity: 0; }
+    60% { transform: scale(0.95); opacity: 1; }
+    100% { transform: scale(1); }
+}
+
+#timer-display {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.9em;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    background: var(--ink);
+    color: #fff;
+    padding: 6px 26px;
+    border-radius: 999px;
+    box-shadow: 0 6px 16px rgba(29, 53, 87, 0.35);
+    margin-bottom: 4px;
+}
+
+#timer-display::before {
+    content: '⏱';
+    font-size: 0.8em;
 }
 
 #lineup-controls {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 10px;
+    gap: 12px;
 }
 
-#timer-display {
-    font-size: 2em;
-    font-weight: bold;
-    margin-bottom: 10px;
-}
-
+/* --- Leaderboard --- */
 #leaderboard-list {
     text-align: left;
     display: block;
     margin: 20px auto;
     width: 100%;
-    max-width: 400px;
+    max-width: 440px;
     padding: 0;
     list-style: none;
 }
@@ -234,40 +502,61 @@ button:active {
 .leaderboard-item {
     display: flex;
     align-items: center;
-    padding: 10px;
-    margin-bottom: 5px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
     background: #fff;
-    border: 1px solid #ddd;
-    border-radius: 8px;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    animation: slide-in 0.45s ease-out both;
+    animation-delay: calc(var(--i, 0) * 0.1s);
+}
+
+@keyframes slide-in {
+    from { opacity: 0; transform: translateX(-28px); }
+    to { opacity: 1; transform: translateX(0); }
 }
 
 .leaderboard-item.gold {
-    background: #fff7d1;
-    border-color: #ffd700;
+    background: linear-gradient(180deg, #fff6d6, #ffe79a);
+    border-color: #f4b400;
     font-weight: bold;
+    box-shadow: 0 6px 16px rgba(244, 180, 0, 0.35);
+}
+
+.leaderboard-item.gold .rank::after {
+    content: ' 🥇';
 }
 
 .leaderboard-item.silver {
-    background: #f0f0f0;
-    border-color: #c0c0c0;
+    background: linear-gradient(180deg, #fafafa, #e8e8e8);
+    border-color: #b9b9b9;
     font-weight: bold;
 }
 
+.leaderboard-item.silver .rank::after {
+    content: ' 🥈';
+}
+
 .leaderboard-item.bronze {
-    background: #faebd7;
+    background: linear-gradient(180deg, #fdf0e0, #f3d9bb);
     border-color: #cd7f32;
     font-weight: bold;
 }
 
+.leaderboard-item.bronze .rank::after {
+    content: ' 🥉';
+}
+
 .leaderboard-item .rank {
-    width: 30px;
-    font-size: 1.2em;
+    min-width: 44px;
+    font-size: 1.1em;
+    font-weight: 800;
 }
 
 .leaderboard-item .avatar-thumb {
-    width: 40px;
-    height: 40px;
-    margin: 0 15px;
+    width: 42px;
+    height: 42px;
+    margin: 0 14px;
     background-size: cover;
     background-position: center;
     flex-shrink: 0;
@@ -275,11 +564,13 @@ button:active {
     align-items: center;
     justify-content: center;
     font-size: 24px;
+    box-shadow: 0 0 0 2px #fff, 0 3px 7px rgba(10, 50, 90, 0.3);
 }
 
 .leaderboard-item .name {
     flex-grow: 1;
     font-size: 1.1em;
+    font-weight: 600;
 }
 
 #leaderboard-section .primary-btn {
@@ -287,25 +578,53 @@ button:active {
     margin: 20px auto;
 }
 
+/* --- Confetti --- */
+.confetti-box {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 100;
+}
+
+.confetti {
+    position: absolute;
+    top: -16px;
+    width: 10px;
+    height: 14px;
+    border-radius: 2px;
+    animation: confetti-fall linear both;
+}
+
+@keyframes confetti-fall {
+    to { transform: translateY(108vh) rotate(720deg); }
+}
+
+/* --- Profile dialog --- */
 #profile-modal {
-    width: min(400px, calc(100% - 32px));
+    width: min(420px, calc(100% - 32px));
     max-height: calc(100% - 32px);
-    box-sizing: border-box;
     overflow: auto;
     border: 0;
-    border-radius: 8px;
-    padding: 20px;
-    color: var(--secondary-color);
-    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    border-radius: 18px;
+    padding: 24px;
+    color: var(--ink);
+    box-shadow: 0 20px 50px rgba(13, 40, 70, 0.4);
+    font-family: inherit;
 }
 
 #profile-modal::backdrop {
-    background: rgba(0,0,0,0.65);
+    background: rgba(13, 40, 70, 0.6);
+}
+
+#profile-modal h3 {
+    margin-top: 0;
 }
 
 #profile-modal label {
     display: block;
     margin-bottom: 6px;
+    font-weight: 600;
 }
 
 .modal-actions {
@@ -317,18 +636,14 @@ button:active {
 }
 
 #profile-form-error, #profile-status {
-    color: #a21c23;
-}
-
-button:disabled {
-    cursor: default;
-    opacity: 0.55;
+    color: #c01f3c;
+    font-weight: 600;
 }
 
 .profile-management {
     margin-bottom: 20px;
     padding-bottom: 20px;
-    border-bottom: 2px solid #eee;
+    border-bottom: 2px solid var(--line);
     position: relative;
     z-index: 10;
 }
@@ -347,30 +662,18 @@ button:disabled {
 }
 
 #profile-select {
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
     width: 100%;
-    max-width: 300px;
+    max-width: 320px;
 }
 
 #modal-participant-area {
     width: 100%;
     margin: 10px 0;
-    padding: 10px;
-    box-sizing: border-box;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    font-family: inherit;
     resize: vertical;
 }
 
 #modal-profile-name {
     width: 100%;
-    padding: 10px;
-    box-sizing: border-box;
-    border: 1px solid #ccc;
-    border-radius: 4px;
 }
 
 .profile-management .input-group {
@@ -378,4 +681,30 @@ button:disabled {
     justify-content: center;
     gap: 10px;
     width: 100%;
+}
+
+/* --- Footer / diagnostics --- */
+.app-footer {
+    margin-top: 32px;
+    padding-top: 12px;
+    border-top: 2px solid var(--line);
+}
+
+.app-footer .danger-btn {
+    font-size: 0.78em;
+    padding: 7px 16px;
+    margin-top: 10px;
+}
+
+.debug-log {
+    text-align: left;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75em;
+    max-height: 150px;
+    overflow-y: auto;
+    background: #f4f8fb;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    color: var(--ink-soft);
 }
